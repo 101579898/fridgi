@@ -1,0 +1,179 @@
+/* =========================================================
+   Fridgi · Apple-style design system
+   Loaded after the base styles. To go back to the Figma look,
+   remove the <link href="apple.css"> line in index.html.
+
+   Type scale, system colours, 8pt grid, 44pt targets and
+   translucent bars follow superdesign.dev/blog/apple-design-system
+   (a third-party summary of Apple's HIG). Radii, greys, shadows
+   and blur values aren't given there: they follow iOS conventions.
+   ========================================================= */
+:root{
+  /* colour: one tint token drives every primary action */
+  --tint:#007aff; --tint-text:#0066cc; --tint-soft:rgba(0,122,255,.12);
+  --label:#000; --label2:#636366; --bg-grouped:#f2f2f7; --bg-card:#fff;
+  --fill:rgba(118,118,128,.12); --separator:rgba(60,60,67,.18);
+  --green:#34c759; --red:#ff3b30; --orange:#ff9500;
+  /* map the old Fridgi tokens onto the system ones */
+  --cream:var(--bg-grouped); --cream2:var(--bg-card); --ink:var(--label);
+  --forest:var(--tint); --forest2:var(--tint); --sage:var(--fill); --sage2:var(--bg-card);
+  --sage3:var(--green); --mustard:#ffcc00; --muted:var(--label2); --line:var(--separator);
+  --tomato:var(--red); --amber:var(--orange); --leaf:var(--green);
+  /* shape + space (8pt grid, 4pt steps) */
+  --r-s:10px; --r-m:14px; --r-l:20px; --r-pill:999px;
+  --tab-h:88px;
+  /* Dynamic Type, Large size */
+  --large-title:2.125rem; --title1:1.75rem; --title2:1.375rem; --title3:1.25rem; --headline:1.0625rem;
+  --callout:1rem; --subhead:.9375rem; --footnote:.8125rem; --caption1:.75rem; --caption2:.6875rem;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif;
+}
+body,.paper,.paper .p-store,.days-in{font-family:var(--font)}
+.phone{background:var(--bg-grouped);color:var(--label)}
+
+/* ---------- layout: content scrolls underneath the glass tab bar ---------- */
+#app{inset:0}
+.phone .screen{padding-left:16px;padding-right:16px;padding-bottom:calc(var(--tab-h) + 24px)}
+.phone #s-ar{padding:0}
+.ar-bottom{bottom:calc(var(--tab-h) + 8px)}
+.ar-chips{bottom:calc(var(--tab-h) + 88px)}
+.vf.bl,.vf.br{bottom:calc(var(--tab-h) + 100px)}
+
+/* ---------- materials ---------- */
+.tabs{left:12px;right:12px;bottom:12px;height:64px;padding:4px;gap:2px;border-radius:var(--r-pill);
+  background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:.5px solid rgba(255,255,255,.7);box-shadow:0 8px 28px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06)}
+.tab{border:0;border-radius:var(--r-pill);gap:2px;font-size:var(--caption2);font-weight:600;color:var(--label)}
+.tab svg{width:24px;height:24px;stroke-width:1.8}
+.tab.active{background:var(--fill);color:var(--tint-text)}
+
+/* ---------- type ---------- */
+.wm{font-size:var(--headline);font-weight:600;letter-spacing:-.01em;line-height:1.3;color:var(--label)}
+.eyebrow,.label{font-size:var(--caption2);font-weight:600;letter-spacing:.04em;color:var(--label2)}
+.title{font-size:var(--large-title);font-weight:700;letter-spacing:-.022em;line-height:1.12;margin-top:8px}
+.sub{font-size:var(--subhead);line-height:1.35;color:var(--label2);margin-top:4px}
+.ready-h h2,.inv-h h2,.sec-h h2,.pick-h h2,.ways-h{font-size:var(--title2);font-weight:700;letter-spacing:-.015em}
+.ready-h span,.pick-h span,.sec-h small{font-size:var(--footnote);font-weight:400}
+.sh-title,.sh-head h2{font-size:var(--title2);font-weight:700;letter-spacing:-.015em}
+.h-sec{font-size:var(--headline);font-weight:600}
+
+/* ---------- buttons + controls (44pt targets) ---------- */
+.btn{min-height:48px;font-size:var(--headline);font-weight:600;background:var(--tint);color:#fff}
+.btn.sm{min-height:44px;font-size:var(--subhead)}
+.btn.line{background:var(--fill);border:0;color:var(--tint-text)}
+.btn.sage{background:var(--tint-soft);color:var(--tint-text)}
+.cta{height:50px;border-radius:var(--r-m);font-size:var(--headline);font-weight:600;background:var(--tint);color:#fff}
+.acct{min-height:44px;margin-top:-8px;padding:0 16px;border:0;background:var(--bg-card);color:var(--tint-text);font-size:var(--subhead);font-weight:600}
+.pill{font-weight:600;background:var(--fill)}
+.pill.demo{background:var(--fill);color:var(--label2)}
+.exp-red{background:rgba(255,59,48,.12);color:#c4221a}
+.exp-amb{background:rgba(255,149,0,.16);color:#8a4b00}
+.exp-grn{background:rgba(52,199,89,.16);color:#1c6b30}
+.t-red{color:#c4221a}.t-amb{color:#8a4b00}
+.chip{min-height:44px;padding:0 18px;font-size:var(--subhead);font-weight:600;background:var(--bg-card);color:var(--label)}
+.chip.on{background:var(--tint);color:#fff}
+.inv-h button{min-height:44px;margin:-12px 0;color:var(--tint-text);font-size:var(--subhead);font-weight:400}
+#clearBtn{min-height:44px;margin-top:-14px !important;margin-bottom:-14px !important;color:var(--tint-text);text-decoration:none !important;font-size:var(--subhead) !important;font-weight:400 !important}
+.stepper{border:0;background:var(--fill)}
+.stepper button{width:44px;height:44px;color:var(--tint-text)}
+.addrow input,.sheet input.nm{min-height:44px;border:0;background:var(--bg-card);border-radius:var(--r-s);font-size:var(--headline)}
+.sheet input.nm{background:var(--fill)}
+.sheet .addrow input{background:var(--fill)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+button:active{opacity:.7}
+
+/* ---------- scanner ---------- */
+.cam{margin-top:12px;padding:12px 12px 12px;border-radius:var(--r-l);background:#1c1c1e;color:#fff}
+.cam .vf-wrap{margin-top:4px}
+.cam .vf-in{padding:8px}
+#s-scan .label{margin-top:12px}
+#s-scan .ready-h,#s-scan .tiles{margin-top:8px}
+.cam-top{font-weight:600;letter-spacing:.04em}
+.arpill{min-height:32px;background:rgba(255,255,255,.18);color:#fff;font-weight:600;position:relative}
+.arpill::after{content:"";position:absolute;inset:-6px}
+.vf-in .c{border-color:#ffcc00}
+.sline,.beam{border-color:var(--green)}
+.sline{background:var(--green);box-shadow:0 0 10px 2px rgba(52,199,89,.55)}
+.beam{background:linear-gradient(180deg,transparent,rgba(52,199,89,.35))}
+.paper .ln.hit{background:rgba(52,199,89,.25)}
+.det{min-height:36px;font-weight:600;background:var(--green);color:#000}
+.det.try{min-height:44px;background:#fff;color:#000}
+.det.busy{background:rgba(255,255,255,.16);color:#fff}
+.det .spin{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+.cap{align-items:stretch;gap:8px}
+.cbtn,.cbtn.main{flex-direction:column;gap:2px;height:56px;border-radius:var(--r-m);font-size:var(--footnote);font-weight:600;background:var(--bg-card);color:var(--tint-text)}
+.cbtn.main{background:var(--tint);color:#fff}
+.tile{background:var(--bg-card);border-radius:var(--r-m);font-weight:500;font-size:var(--caption2);min-height:64px}
+.tile .tq{background:var(--tint);color:#fff}
+.tile .tu{background:var(--orange);color:#000}
+.tiles-empty{border:0;background:var(--bg-card);border-radius:var(--r-m);font-size:var(--subhead)}
+.note{border-radius:var(--r-m);font-size:var(--footnote);background:#fff4e0;color:#6b3d00}
+.note.err{background:#ffe9e7;color:#9d1b14}
+.note.info{background:var(--bg-card);color:var(--label2)}
+.note .nbtns button{min-height:44px;background:var(--tint);color:#fff;font-weight:600}
+
+/* ---------- grouped lists (inset cards, hairline separators) ---------- */
+.inv,.shop,.feed,.rlist{background:var(--bg-card);border-radius:var(--r-l);padding:0 16px;margin-top:8px}
+.irow,.shop li,.feed li,.recipe,.offer{border-bottom:.5px solid var(--separator);min-height:56px}
+.irow b,.shop .nm{font-size:var(--headline);font-weight:600;letter-spacing:-.01em}
+.irow small,.shop .mid small,.recipe small,.offer small{font-size:var(--footnote);font-weight:400}
+.irow .iqty,.shop .pr{font-size:var(--headline);font-weight:400;color:var(--label2)}
+.recipe b,.offer b{font-size:var(--headline);font-weight:600}
+.recipe .em{background:var(--fill);border-radius:var(--r-s)}
+.cb{border-radius:50%;border:1.5px solid #c7c7cc;background:transparent;color:#fff}
+.shop li.done .cb{background:var(--tint);border-color:var(--tint)}
+
+/* ---------- cards ---------- */
+.fcard,.stat,.soon,.member,.way,.wide{background:var(--bg-card);border:0;border-radius:var(--r-l)}
+.fcard .cnt{font-weight:600}
+.arbtn{min-height:44px;background:var(--tint-soft);color:var(--tint-text);font-weight:600;font-size:var(--subhead)}
+.stat b{font-size:var(--title1);font-weight:700}
+.stat span{font-weight:400;font-size:var(--caption2)}
+.soon b{font-weight:600;font-size:var(--subhead)}
+.soon .use{min-height:44px;background:var(--tint-soft);color:var(--tint-text);font-weight:600;font-size:var(--footnote)}
+.okbox{border:0;background:var(--bg-card);border-radius:var(--r-l);font-size:var(--subhead)}
+.banner{background:var(--bg-card);color:var(--label);border-radius:var(--r-l)}
+.banner small{color:var(--label2)}
+.banner b{font-weight:700;color:#1c6b30}
+.banner span{color:var(--label2);font-size:var(--footnote)}
+.way b,.wide b{font-size:var(--headline);font-weight:600}
+.way small,.wide small,.wide.recipes small{font-size:var(--footnote);font-weight:400;color:var(--label2)}
+.way.deals,.way.coup,.wide.nutri,.wide.recipes{background:var(--bg-card);border:0}
+.way.deals svg{stroke:#c96a00}.way.coup svg{stroke:var(--tint)}
+.wide .lf{stroke:#1c6b30}
+.wide svg.ch{stroke:#aeaeb2}
+.member.me{background:var(--tint-soft);box-shadow:inset 0 0 0 2px var(--tint)}
+
+/* ---------- sheets + toast ---------- */
+.scrim{background:rgba(0,0,0,.28)}
+.sheet{background:rgba(249,249,251,.94);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border:0;border-radius:28px 28px 0 0;color:var(--label)}
+.grab{width:36px;height:5px;border-radius:3px;background:#c7c7cc}
+.sh-head .em,.nut div,.mlist span{background:var(--fill)}
+.kv div{border:0;background:var(--bg-card);border-radius:var(--r-m)}
+.offer .deal{color:var(--tint-text)}.offer .on{color:#1c6b30}
+.toast{background:rgba(28,28,30,.9);color:#fff;font-weight:600;font-size:var(--subhead);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+
+/* ---------- camera ---------- */
+.camx{background:#000;color:#fff}
+.camx-frame i{border-color:#ffcc00}
+.camx-hint{color:#fff;font-weight:500}
+.camx-top button{min-height:44px;background:rgba(255,255,255,.18)}
+.camx-btn{background:#fff;color:#000;font-weight:600}
+.camx-btn.ghost{background:rgba(255,255,255,.16);border:0;color:#fff}
+.camx-shutter{background:#fff;border-color:#000;outline-color:#fff}
+
+/* ---------- AR glass controls ---------- */
+.ar-back,.ar-chip,.ar-pill{min-height:44px;display:inline-flex;align-items:center}
+.ar-chip.on{background:var(--tint);border-color:var(--tint);color:#fff}
+
+/* ---------- small phones + accessibility ---------- */
+@media (max-width:520px){
+  :root{--tab-h:calc(88px + env(safe-area-inset-bottom))}
+  .tabs{bottom:calc(12px + env(safe-area-inset-bottom));padding-bottom:4px}
+}
+@media (prefers-reduced-transparency:reduce){
+  .tabs,.sheet,.toast{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .toast{background:#1c1c1e}
+}
+@media (prefers-contrast:more){:root{--label2:#3c3c43;--separator:rgba(60,60,67,.5);--tint:#0055b3;--tint-text:#004a99}}
