@@ -405,6 +405,8 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
   .screen{padding-top:calc(22px + env(safe-area-inset-top))}
 }
 </style>
+<link rel="stylesheet" href="hardware.css">
+<script src="hardware.js"></script>
 </head>
 <body>
 <div class="stage">
@@ -415,7 +417,7 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
     <div class="box">
       <h3>Try the flow</h3>
       <ol>
-        <li><b>Scanner</b>: tap <b>Upload</b> or <b>Scan</b> to read a photo of a real receipt, or tap <b>Try sample receipt</b>.</li>
+        <li><b>Scanner</b>: tap <b>Scan</b> to use the camera or <b>Upload</b> a photo of a real receipt, or tap <b>Try sample receipt</b>.</li>
         <li><b>Ready to Add</b>: AI sorts the groceries and estimates when each expires. Tap one to fix its name, amount or category, then <b>Add to My Fridge</b>.</li>
         <li><b>My Fridge</b>: filter your inventory, tap an item for expiry and nutrition, or open <b>AR View</b> to place the 3D fridge. Drag to rotate, tap the doors to open them. Food about to expire shows under <b>Use it soon</b>.</li>
         <li><b>Shopping</b>: tick items off, see deals and coupons, and get recipe ideas from what you already have.</li>
@@ -599,7 +601,8 @@ const CATS = {produce:'Produce',dairy:'Dairy & Eggs',meat:'Meat',bakery:'Bakery'
 const ZONE_OF = {produce:'crisper',dairy:'top',meat:'middle',bakery:'middle',leftovers:'middle',drinks:'door',condiments:'door',pantry:'door',frozen:'freezer',other:'middle'};
 const CAT_EMOJI = {produce:'🥦',dairy:'🥛',meat:'🥩',bakery:'🍞',leftovers:'🍱',drinks:'🧃',condiments:'🥫',pantry:'🥫',frozen:'🧊',other:'🛒'};
 // Filled in by the Firebase module at the bottom when the page is hosted on Firebase.
-const FridgiHooks = {live:false, user:null, scanPhoto:null};
+// status: connecting -> live (Firebase ready) | demo (not on Firebase) | offline (Firebase failed to load)
+const FridgiHooks = {live:false, user:null, scanPhoto:null, status:'connecting'};
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const ZONE_NAME = {crisper:'Crisper drawer',top:'Top shelf',middle:'Middle shelf',door:'Door bins',freezer:'Freezer'};
 const PEOPLE = {
@@ -752,6 +755,7 @@ function go(name){
   name = HASH_ALIAS[name] || name;
   if(!SCREENS.includes(name)) name = 'scan';
   current = name;
+  if(name!=='scan') FridgiHW.closeCamera();
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='s-'+name));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.go===(TAB_OF[name]||name)));
   try{ if(location.hash!=='#'+name) history.replaceState(null,'','#'+name); }catch(e){}
@@ -961,16 +965,21 @@ document.addEventListener('click', e=>{
 /* =========================================================
    01  SCANNER  (idle → scanning → ready)
    ========================================================= */
-let scan = {}, scanRun = 0;
+let scan = {}, scanRun = 0, pendingFile = null;
 function newScan(extra){
   scanRun++;
-  scan = Object.assign({stage:'idle', photo:null, review:[], shown:0, total:0, live:false, manual:false, error:null, demoPhoto:false}, extra||{});
+  if(scan.photo) URL.revokeObjectURL(scan.photo);
+  scan = Object.assign({stage:'idle', photo:null, file:null, review:[], shown:0, total:0, manual:false, sample:false,
+    status:'', error:null, quality:'', sig:null, seenAt:null, saving:false}, extra||{});
 }
 newScan();
-const shortName = n => { const t = String(n).split(/\s+/).filter(w=>!/^(\d.*|baby|organic|large|whole|greek|fresh|ripe|extra)$/i.test(w)); return t.join(' ') || String(n); };
+const shortName = n => { const t = String(n).split(/\s+/).filter(w=>!/^(\d.*|baby|organic|large|whole|greek|fresh|ripe|extra|count|ct|pack|pk)$/i.test(w)); return t.join(' ') || String(n); };
+const typedByHand = () => scan.review.filter(r=>r.manualAdd);   // survive a new capture
+const receiptOwner = () => FridgiHooks.user ? FridgiHooks.user.uid : 'demo';
 
-function startSample(photoUrl){
-  newScan({stage:'scanning', photo:photoUrl||null, total:SAMPLE_RECEIPT.lines.length, demoPhoto:!!photoUrl});
+// Built-in demo receipt (clearly labelled as sample data).
+function startSample(){
+  newScan({stage:'scanning', sample:true, review:typedByHand(), total:SAMPLE_RECEIPT.lines.length});
   const run = scanRun, lines = SAMPLE_RECEIPT.lines; let i = 0;
   paintScan();
   const tick = ()=>{
@@ -978,41 +987,98 @@ function startSample(photoUrl){
     if(i<lines.length){
       const [, key, qty, price] = lines[i], c = CATALOG[key];
       scan.review.push({tmp:uid(), key, name:c.name, e:c.e, cat:c.cat, days:c.days, qty, price});
-      scan.shown = ++i; paintScan(); setTimeout(tick, 330);
-    } else setTimeout(()=>{ if(run!==scanRun) return; scan.stage='ready'; paintScan(); }, 500);
+      scan.shown = ++i; paintScan(); setTimeout(tick, 180);
+    } else { scan.stage='ready'; paintScan(); }
   };
-  setTimeout(tick, 700);
+  setTimeout(tick, 300);
 }
+// A real photo: every status shown here matches what is actually happening.
 async function liveScan(file){
-  newScan({stage:'scanning', photo:URL.createObjectURL(file), live:true});
+  const keep = typedByHand();
+  newScan({stage:'scanning', file, photo:URL.createObjectURL(file), review:keep, status:'Preparing photo…'});
   const run = scanRun;
+  let slow = 0;
   paintScan();
   try{
-    const res = await FridgiHooks.scanPhoto(file);
+    const shot = await FridgiHW.prepare(file);
     if(run!==scanRun) return;
-    const items = (res && res.items) || [];
-    if(!items.length){ scan.stage='ready'; scan.error="Gemini couldn't find any food items in that photo. Try a clearer shot, or add items by hand."; return paintScan(); }
-    scan.total = items.length;
-    for(const it of items){
-      if(run!==scanRun) return;
-      const g = guess(it.name||'Item');
+    scan.quality = shot.hint;
+    if(navigator.onLine===false) throw new Error('offline');
+    scan.status = 'Gemini is reading your receipt…'; paintScan();
+    slow = setTimeout(()=>{ if(run===scanRun){ scan.status = 'Still reading, hang on…'; paintScan(); } }, 9000);
+    const res = await FridgiHooks.scanPhoto(shot.base64, status=>{ if(run===scanRun){ clearTimeout(slow); scan.status = status; paintScan(); } });
+    if(run!==scanRun) return;
+    const found = FridgiHW.clean(((res && res.items) || []).map(it=>{
+      const g = guess(it.name||'');
       const cat = CATS[it.category] ? it.category : (g.key ? g.cat : 'other');
-      scan.review.push({tmp:uid(), key:g.key, name:it.name, e:g.key?g.e:CAT_EMOJI[cat], cat,
-        days:Math.max(1, Math.round(it.shelfLifeDays || g.days || 7)), qty:Math.max(1, Math.round(it.quantity||1)), price:+it.price||0});
-      scan.shown++; paintScan(); await sleep(240);
+      return {tmp:uid(), key:g.key, name:it.name, e:g.key?g.e:CAT_EMOJI[cat], cat, days:it.shelfLifeDays || g.days,
+        qty:it.quantity, price:it.price, unsure:!!it.unsure, receiptText:String(it.receiptText||'').slice(0,80)};
+    }));
+    scan.stage = 'ready';
+    if(!found.length){
+      scan.error = res && res.isReceipt===false ? "That doesn't look like a grocery receipt. Take a photo of the whole receipt."
+        : "No food items were found. Try a clearer, flatter photo of the whole receipt, or add items by hand.";
+    } else {
+      scan.sig = FridgiHW.signature(found);
+      scan.seenAt = FridgiHW.receiptSeen(scan.sig, receiptOwner());
+      scan.review = [...FridgiHW.merge(found), ...keep];
     }
-    await sleep(350); if(run!==scanRun) return;
-    scan.stage='ready'; paintScan();
-  }catch(err){
-    if(run!==scanRun) return;
-    scan.stage='ready'; scan.review=[];
-    scan.error = err.friendly || "The receipt reader didn't respond. Wait a moment and try the photo again, or add items by hand.";
     paintScan();
-  }
+  }catch(err){
+    console.error(err);
+    if(run!==scanRun) return;
+    scan.stage = 'ready'; scan.error = FridgiHW.explain(err);
+    paintScan();
+  }finally{ clearTimeout(slow); }
 }
 function handleReceiptFile(file){
-  if(FridgiHooks.live && !FridgiHooks.user){ toast('Sign in first so Gemini can read your receipt'); openAccount(); return; }
-  if(FridgiHooks.scanPhoto && FridgiHooks.user) liveScan(file); else startSample(URL.createObjectURL(file));
+  if(FridgiHooks.status==='connecting'){ pendingFile = file; toast('Connecting… your photo will be read in a moment'); return; }
+  if(!FridgiHooks.live){
+    newScan({stage:'ready', file, photo:URL.createObjectURL(file), review:typedByHand(),
+      error: FridgiHooks.status==='offline' ? "Couldn't reach the receipt reader. Check your internet, then reload the page."
+        : 'Real receipts can only be read on the live site (fridgiprototype.web.app). Here, try the sample receipt or add items by hand.'});
+    return paintScan();
+  }
+  if(!FridgiHooks.user){ pendingFile = file; toast('Sign in to read your receipt'); openAccount(); return; }
+  liveScan(file);
+}
+// Photo taken before we were ready (still connecting or signed out): read it now.
+window.addEventListener('fridgi-hooks', ()=>{
+  if(!pendingFile || FridgiHooks.status==='connecting') return;
+  if(FridgiHooks.live && !FridgiHooks.user){ openAccount(); return; }
+  const f = pendingFile; pendingFile = null; closeSheet();
+  if(current!=='scan') go('scan');
+  handleReceiptFile(f);
+});
+function openScanner(){
+  if(!FridgiHW.cameraSupported()) return $('#fileCam').click();   // old browsers: the phone's camera app
+  FridgiHW.openCamera({host:$('#phone'), onPhoto:handleReceiptFile, onFallback:()=>$('#fileUp').click()});
+}
+async function saveReview(){
+  if(scan.saving) return;
+  if(FridgiHooks.status==='connecting'){ toast('Still connecting, one moment'); return; }
+  if(FridgiHooks.live && !FridgiHooks.user){ toast('Sign in to save to your fridge'); openAccount(); return; }
+  const list = FridgiHW.merge(FridgiHW.clean(scan.review));
+  if(!list.length) return;
+  const run = scanRun, sig = scan.sig, owner = receiptOwner();
+  scan.saving = true; scan.error = null; paintScan();
+  try{
+    const ids = Store.addItems(list);
+    // Firestore only confirms when the server has it; offline writes stay queued.
+    const outcome = ids.done ? await Promise.race([ids.done.then(()=>'saved'), sleep(8000).then(()=>'pending')]) : 'saved';
+    if(sig) FridgiHW.rememberReceipt(sig, owner);
+    newIds = new Set(ids);
+    if(run===scanRun) newScan();
+    if(current==='scan') go('fridge');
+    toast(outcome==='pending' ? 'Waiting for connection. Keep this page open to finish saving.' : `✨ ${ids.length} item${ids.length===1?'':'s'} added to your fridge`);
+    setTimeout(()=>{ newIds = new Set(); }, 4000);
+  }catch(err){
+    console.error(err);
+    if(run!==scanRun) return;
+    scan.saving = false;
+    scan.error = `Couldn't save to your fridge (${err.code||err.message}). Your items are still here, so you can try again.`;
+    paintScan();
+  }
 }
 
 const IC = {
@@ -1030,14 +1096,14 @@ function scanShell(){
     <h1 class="title">Scan your receipt</h1>
     <p class="sub">Point your camera at a grocery receipt.</p>
     <div class="cam">
-      <div class="cam-top"><span>LIVE CAMERA • PREVIEW</span><span class="arpill">AR</span></div>
+      <div class="cam-top"><span id="camLabel"></span><button class="arpill" data-go="ar" aria-label="Open AR View">AR</button></div>
       <div class="vf-wrap"><div class="vf-in" id="camView"></div></div>
-      <button class="det" id="detPill"></button>
+      <button class="det" id="detPill" aria-live="polite"></button>
     </div>
     <div class="label">RECEIPT CAPTURE</div>
     <div class="cap">
       <label class="cbtn">${IC.upload}Upload<input type="file" accept="image/*" class="hidden-file" id="fileUp"></label>
-      <label class="cbtn main">${IC.scan}Scan<input type="file" accept="image/*" capture="environment" class="hidden-file" id="fileCam"></label>
+      <button class="cbtn main" id="scanBtn">${IC.scan}Scan</button><input type="file" accept="image/*" capture="environment" class="hidden-file" id="fileCam" tabindex="-1" aria-hidden="true">
       <button class="cbtn" id="manualBtn">${IC.plus}Manual</button>
     </div>
     <div class="ready-h"><h2>Ready to Add</h2><span id="readyMeta"></span></div>
@@ -1063,48 +1129,58 @@ function paintScan(){
   cv.querySelector('.paper').classList.toggle('scanning', scan.stage==='scanning');
   cv.querySelectorAll('.ln:not(.tot)').forEach((ln,i)=>ln.classList.toggle('hit', scan.stage==='scanning' && i<scan.shown));
   const sl = $('#sline'); if(sl) sl.style.top = (scan.stage==='scanning' ? 20 + (scan.shown/Math.max(1,scan.total))*60 : 52) + '%';
+  $('#camLabel').textContent = scan.photo ? 'YOUR RECEIPT PHOTO' : 'SAMPLE RECEIPT • PREVIEW';
   const det = $('#detPill');
   if(scan.stage==='idle'){ det.className='det try'; det.disabled=false; det.innerHTML='▶ Try sample receipt'; }
   else if(scan.stage==='scanning'){
     det.className='det busy'; det.disabled=true;
-    det.innerHTML = '<span class="spin"></span> ' + (scan.live ? (scan.total ? `Sorting ${scan.shown} of ${scan.total}…` : 'Gemini is reading your receipt…') : `Reading ${scan.shown} of ${scan.total}…`);
+    det.innerHTML = '<span class="spin"></span> ' + esc(scan.sample ? 'Loading sample items…' : scan.status);
   } else {
     det.className='det'; det.disabled=true;
-    det.innerHTML = n ? `✓ ${n} Grocer${n===1?'y':'ies'} ${scan.manual?'Added':'Detected'}` : 'No groceries found';
+    det.innerHTML = scan.saving ? 'Saving to your fridge…'
+      : n ? `✓ ${n} Grocer${n===1?'y':'ies'} ${scan.manual?'Added':'Detected'}` : scan.error ? 'Not read yet' : 'No groceries yet';
   }
   // ready to add
   const total = scan.review.reduce((s,r)=>s+(r.price||0),0);
   $('#readyMeta').innerHTML = (n ? `${n} Item${n===1?'':'s'}${total?` · $${total.toFixed(2)}`:''}` : '') +
-    (scan.stage!=='idle' ? ` <button id="clearBtn" style="font-size:12px;font-weight:700;text-decoration:underline;margin-left:8px">Clear</button>` : '');
+    (scan.stage!=='idle' && !scan.saving ? ` <button id="clearBtn" style="font-size:12px;font-weight:700;text-decoration:underline;margin-left:8px">${scan.stage==='scanning'?'Cancel':'Clear'}</button>` : '');
   $('#tiles').innerHTML = n
-    ? scan.review.map(r=>`<button class="tile" data-tile="${r.tmp}" title="Tap to edit">${iconHTML(r,30)}<span>${esc(shortName(r.name))}</span>${r.qty>1?`<b class="tq">${r.qty}</b>`:''}</button>`).join('')
+    ? scan.review.map(r=>`<button class="tile" data-tile="${r.tmp}" title="Tap to edit" aria-label="Edit ${esc(r.name)}${r.unsure?', please check':''}">${r.unsure?'<i class="tu" aria-hidden="true">?</i>':''}${iconHTML(r,30)}<span>${esc(shortName(r.name))}</span>${r.qty>1?`<b class="tq">${r.qty}</b>`:''}</button>`).join('')
     : `<div class="tiles-empty">Scanned groceries show up here.</div>`;
   const add = $('#addBtn');
-  add.disabled = !n || scan.stage==='scanning';
-  add.innerHTML = n ? `Add ${n} Item${n===1?'':'s'} to My Fridge →` : 'Add Items to My Fridge →';
+  add.disabled = !n || scan.stage==='scanning' || scan.saving;
+  add.innerHTML = scan.saving ? 'Saving…' : !n ? 'Add Items to My Fridge →' : scan.seenAt ? 'Add Again Anyway →' : `Add ${n} Item${n===1?'':'s'} to My Fridge →`;
   // notes
   const dups = scan.review.filter(r=>Store.findByName(r.name));
+  const unsure = scan.review.filter(r=>r.unsure).length;
   let note = '';
-  if(scan.error) note += `<div class="note err">${esc(scan.error)}</div>`;
-  if(scan.demoPhoto) note += `<div class="note">Prototype mode: your photo is shown, but the items come from a demo parse.${FridgiHooks.live?'':' Connect Firebase to read real receipts.'}</div>`;
+  if(scan.error){
+    const retry = scan.file && FridgiHooks.live && !n;
+    note += `<div class="note err" role="alert">${esc(scan.error)}${scan.quality?`<br><b>Photo check:</b> ${esc(scan.quality)}`:''}
+      ${scan.file && !n ? `<div class="nbtns">${retry?'<button id="retryBtn">Try again</button>':''}<button id="retakeBtn">Take a new photo</button></div>`:''}</div>`;
+  }
+  if(scan.stage==='ready' && n){
+    if(scan.seenAt) note += `<div class="note" role="alert">⚠︎ This looks like a receipt you already added on <b>${new Date(scan.seenAt).toLocaleDateString()}</b>. Adding it again will double the amounts.</div>`;
+    if(scan.quality && !scan.error) note += `<div class="note"><b>Photo check:</b> ${esc(scan.quality)} Please double-check the items.</div>`;
+    if(unsure) note += `<div class="note"><b>${unsure} item${unsure===1?'':'s'} marked ?</b> ${unsure===1?'was':'were'} hard to read. Tap to check.</div>`;
+    if(scan.sample && FridgiHooks.live) note += `<div class="note">These are <b>sample items</b>. Adding them puts demo food in your real fridge.</div>`;
+    if(scan.photo) note += `<div class="note info">Tap any item to fix its name, amount, category or use-by estimate. Expiry dates are estimates.</div>`;
+  }
   if(dups.length && scan.stage==='ready') note += `<div class="note">⚠︎ You already have <b>${esc(dups.map(d=>d.name).join(', '))}</b> at home. Next time Fridgi would warn you <i>before</i> you buy.</div>`;
   $('#scanNote').innerHTML = note;
 }
 $('#s-scan').addEventListener('click', e=>{
   const t = e.target;
-  if(t.closest('#detPill') && scan.stage==='idle') return startSample(null);
+  if(t.closest('#scanBtn')) return openScanner();
+  if(scan.saving) return;
+  if(t.closest('#detPill') && scan.stage==='idle') return startSample();
+  if(t.closest('#retryBtn') && scan.file) return handleReceiptFile(scan.file);
+  if(t.closest('#retakeBtn')) return openScanner();
   if(t.closest('#manualBtn')) return openManual();
   if(t.closest('#clearBtn')){ newScan(); return paintScan(); }
   const tile = t.closest('[data-tile]'); if(tile) return openTile(tile.dataset.tile);
   const add = t.closest('#addBtn');
-  if(add && !add.disabled){
-    const ids = Store.addItems(scan.review);
-    newIds = new Set(ids);
-    newScan();
-    go('fridge');
-    toast(`✨ ${ids.length} item${ids.length===1?'':'s'} added to your fridge`);
-    setTimeout(()=>{ newIds = new Set(); }, 4000);
-  }
+  if(add && !add.disabled) saveReview();
 });
 $('#s-scan').addEventListener('change', e=>{
   if(e.target.id==='fileUp' || e.target.id==='fileCam'){
@@ -1119,10 +1195,12 @@ function openTile(tmp){
   const ex = Store.findByName(r.name);
   openSheet(`<div class="sh-head"><div class="em">${iconHTML(r,52)}</div>
       <div style="flex:1;min-width:0"><input class="nm" value="${esc(r.name)}" data-tf="name" maxlength="120" aria-label="Item name">
-      <div class="sub2">${ex?`⚠︎ Have ${ex.qty} already`:'New to your fridge'} · about ${expLabel(r.days)} shelf life</div></div></div>
+      <div class="sub2">${ex?`⚠︎ Have ${ex.qty} already`:'New to your fridge'}${r.receiptText?` · receipt says “${esc(r.receiptText)}”`:''}</div></div></div>
+    ${r.unsure?'<div class="note" style="margin-top:12px">This line was hard to read. Please check the name and amount.</div>':''}
     <div class="kv">
       <div><small>Quantity</small><div class="stepper"><button data-tq="-1">−</button><span id="tqv">${r.qty}</span><button data-tq="1">+</button></div></div>
       <div><small>Category</small><select data-tf="cat" aria-label="Category">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===r.cat?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div style="grid-column:1/-1"><small>Use within how many days? (estimate, change it if the package says otherwise)</small><input class="days-in" type="number" inputmode="numeric" min="1" max="730" value="${r.days}" data-tf="days" aria-label="Days until it expires"></div>
     </div>
     <div class="sh-actions"><button class="btn line" data-trm>Remove</button><button class="btn" data-close>Done</button></div>`);
   tileEditing = tmp;   // set after openSheet (closeSheet clears it)
@@ -1164,6 +1242,8 @@ $('#sheet').addEventListener('change', e=>{
   const r = scan.review.find(x=>x.tmp===tileEditing); if(!r) return;
   if(f==='name'){ const v = e.target.value.trim(); if(v){ r.name = v; const g = guess(v); r.key = g.key; if(g.key) r.e = g.e; } }
   if(f==='cat') r.cat = e.target.value;
+  if(f==='days'){ const d = Math.round(+e.target.value); if(d>=1) r.days = Math.min(730, d); e.target.value = r.days; }
+  r.unsure = false;   // the user has checked it
   paintScan();
 });
 $('#sheet').addEventListener('submit', e=>{
@@ -1372,16 +1452,22 @@ $('#resetBtn').addEventListener('click',()=>{ Store.reset(); placed=false; setDo
 <script type="module">
 (async () => {
   let cfg = null;
-  try { const r = await fetch('/__/firebase/init.json'); if (r.ok) cfg = await r.json(); } catch (e) {}
-  if (!cfg || !cfg.projectId) return;               // not on Firebase Hosting → demo mode
+  const settle = status => { FridgiHooks.status = status; window.dispatchEvent(new Event('fridgi-hooks')); };
+  let unreachable = false;
+  try { const r = await fetch('/__/firebase/init.json'); if (r.ok) cfg = await r.json(); } catch (e) { unreachable = true; }
+  if (!cfg || !cfg.projectId) return settle(unreachable ? 'offline' : 'demo');   // not on Firebase Hosting → demo mode
   const V = '12.0.0', B = `https://www.gstatic.com/firebasejs/${V}/`;
-  const [{ initializeApp }, A, F, AI] = await Promise.all([
-    import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'),
-    import(B + 'firebase-firestore.js'), import(B + 'firebase-ai.js'),
-  ]);
+  let libs;
+  try {
+    libs = await Promise.all([
+      import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'),
+      import(B + 'firebase-firestore.js'), import(B + 'firebase-ai.js'),
+    ]);
+  } catch (e) { console.error(e); return settle('offline'); }
+  const [{ initializeApp }, A, F, AI] = libs;
   const app = initializeApp(cfg);
   const auth = A.getAuth(app), db = F.getFirestore(app);
-  const { collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, Timestamp, serverTimestamp } = F;
+  const { collection, doc, updateDoc, deleteDoc, onSnapshot, Timestamp, serverTimestamp, writeBatch, increment } = F;
 
   /* ---- Gemini receipt reader (same approach as the team's scanner) ---- */
   const ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
@@ -1389,48 +1475,42 @@ $('#resetBtn').addEventListener('click',()=>{ Store.reset(); placed=false; setDo
   const REMOTE_CATS = ['produce','dairy','meat','bakery','frozen','pantry','drinks','other'];
   const schema = S.object({
     properties: {
+      isReceipt: S.boolean(),
       store: S.string(),
       items: S.array({ items: S.object({
         properties: { name: S.string(), quantity: S.number(), category: S.enumString({ enum: REMOTE_CATS }),
-                      price: S.number(), shelfLifeDays: S.number() },
-        optionalProperties: ['price'] }) }),
+                      price: S.number(), shelfLifeDays: S.number(), receiptText: S.string(), unsure: S.boolean() },
+        optionalProperties: ['price', 'receiptText', 'unsure'] }) }),
     },
     optionalProperties: ['store'],
   });
-  const PROMPT = `This is a photo of a grocery receipt. List only the food and drink items on it.
-For each item give:
+  const PROMPT = `This should be a photo of a grocery receipt. It may be long, so read every line from top to bottom.
+Set isReceipt to false, with an empty items list, if the image is not a receipt.
+List only the food and drink items. For each one give:
 - name: a short, readable name (expand store abbreviations, e.g. "ORG BNNA" -> "Organic bananas")
-- quantity: how many were bought (1 if unclear)
+- receiptText: the item's text exactly as printed on the receipt
+- quantity: how many were bought (1 if unclear, and 1 for items sold by weight)
 - category: the best matching category
-- price: the line price if it is readable
-- shelfLifeDays: a typical number of days the item stays good at home once bought
-Skip non-food items, taxes, totals, discounts and payment lines.
-If the image is not a receipt, return an empty items list.`;
+- price: the total line price, only if it is readable
+- shelfLifeDays: a typical number of days this kind of food stays good at home once bought
+- unsure: true if the line is blurry, cut off, or you are guessing what the product is
+Only list items that are really printed on the receipt. Never add products that are not there.
+Skip non-food items, taxes, totals, discounts, deposits and payment lines.`;
   // Try the proven model first; if it is slow or busy (25 s timeout) fall back to the next one.
   const models = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite'].map(m =>
     AI.getGenerativeModel(ai, { model: m, generationConfig: { responseMimeType: 'application/json', responseSchema: schema } }, { timeout: 25000 }));
 
-  async function toJpegBase64(file) {
-    const bmp = await createImageBitmap(file);
-    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.85).split(',')[1];
-  }
-  FridgiHooks.scanPhoto = async (file) => {
-    const data = await toJpegBase64(file);
+  // The photo is already resized and checked by hardware.js
+  FridgiHooks.scanPhoto = async (data, onStatus) => {
     let last;
-    for (const m of models) {
+    for (const [i, m] of models.entries()) {
+      if (i && onStatus) onStatus('Trying the backup reader…');
       try {
         const r = await m.generateContent([PROMPT, { inlineData: { mimeType: 'image/jpeg', data } }]);
         return JSON.parse(r.response.text());
-      } catch (e) { last = e; if (!/404|not found|unsupported|abort|time|50\d|overload|demand|unavailable/i.test(String(e.message))) break; }
+      } catch (e) { last = e; if (!/404|not found|unsupported|abort|time|50\d|overload|demand|unavailable|json/i.test(String(e.message))) break; }
     }
-    const msg = String(last && last.message || '');
-    const err = new Error(msg);
-    if (/429|quota|exhausted/i.test(msg)) err.friendly = "Today's free receipt scans are used up. Add items by hand below, or try again tomorrow.";
-    throw err;
+    throw last;
   };
 
   /* ---- Auth ---- */
@@ -1455,22 +1535,26 @@ If the image is not a receipt, return an empty items list.`;
   let col = null, unsub = null;
   const fail = e => toast('⚠︎ Firebase: ' + (e.code || e.message));
 
+  // One batch: either every item is saved or none are. `ids.done` settles when Firestore confirms.
   Store.addItems = function (list) {
-    const ids = [];
+    const batch = writeBatch(db), ids = [];
     list.forEach(r => {
       const exp = Date.now() + r.days * DAY, ex = this.findByName(r.name);
       if (ex) {
-        updateDoc(doc(col, ex.id), { quantity: ex.qty + r.qty, expiresAt: Timestamp.fromMillis(Math.max(ex.expiresAt, exp)) }).catch(fail);
+        batch.update(doc(col, ex.id), { quantity: increment(r.qty), expiresAt: Timestamp.fromMillis(Math.max(ex.expiresAt, exp)) });
         ids.push(ex.id);
       } else {
         const ref = doc(col);
-        setDoc(ref, { name: r.name, category: toRemote(r.cat), quantity: r.qty, price: r.price || 0,
-          addedAt: serverTimestamp(), expiresAt: Timestamp.fromMillis(exp), addedBy: this.s.me }).catch(fail);
+        batch.set(ref, { name: r.name, category: toRemote(r.cat), quantity: r.qty, price: r.price || 0,
+          addedAt: serverTimestamp(), expiresAt: Timestamp.fromMillis(exp), addedBy: this.s.me });
         ids.push(ref.id);
       }
-      const sl = this.s.shopping.find(x => !x.done && x.name.toLowerCase() === r.name.toLowerCase()); if (sl) sl.done = true;
     });
-    this.s.scans++; this.log(`scanned a receipt and added <b>${list.length} item${list.length > 1 ? 's' : ''}</b>`); this.save();
+    ids.done = batch.commit().then(() => {
+      list.forEach(r => { const sl = this.s.shopping.find(x => !x.done && x.name.toLowerCase() === r.name.toLowerCase()); if (sl) sl.done = true; });
+      this.s.scans++; this.log(`scanned a receipt and added <b>${list.length} item${list.length > 1 ? 's' : ''}</b>`); this.save();
+    });
+    ids.done.catch(fail);
     return ids;
   };
   Store.use = function (id, n = 1) {
@@ -1503,6 +1587,7 @@ If the image is not a receipt, return an empty items list.`;
       unsub = onSnapshot(col, snap => { Store.s.items = snap.docs.map(fromDoc); Store.subs.forEach(f => f()); }, fail);
     }
     render();
+    settle('live');
   });
   render();
 })();

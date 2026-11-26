@@ -1,0 +1,36 @@
+/* Camera view + scanner states (hardware layer). Uses the colour tokens from index.html. */
+.camx{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;background:#0d130f;color:var(--cream)}
+.camx [hidden]{display:none !important}
+.camx-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(48px + env(safe-area-inset-top)) 16px 12px}
+.camx-top b{font-size:15px;font-weight:700}
+.camx-top button{min-width:44px;height:40px;padding:0 13px;border-radius:999px;background:rgba(244,237,218,.14);font-size:13px;font-weight:700}
+.camx-top button[aria-pressed="true"]{background:var(--mustard);color:var(--ink)}
+.camx-tools{display:flex;gap:8px;min-width:44px;justify-content:flex-end}
+.camx-view{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+/* contain = what you see is exactly what gets captured */
+.camx-view video,.camx-view img{width:100%;height:100%;object-fit:contain}
+.camx-frame{position:absolute;inset:14px 34px;pointer-events:none}
+.camx-frame i{position:absolute;width:30px;height:30px;border:3px solid var(--cream)}
+.camx-frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:9px 0 0 0}
+.camx-frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 9px 0 0}
+.camx-frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 9px}
+.camx-frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 9px 0}
+.camx:not([data-state="ready"]) .camx-frame{display:none}
+.camx-msg{position:absolute;left:24px;right:24px;text-align:center;font-size:15px;font-weight:600;line-height:1.45;background:rgba(13,19,15,.82);border-radius:16px;padding:16px}
+.camx-hint{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 20px;font-size:13px;font-weight:600;color:var(--sage)}
+.camx-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;min-height:104px;padding:8px 16px calc(20px + env(safe-area-inset-bottom))}
+.camx-shutter{width:74px;height:74px;border-radius:50%;background:var(--cream);border:5px solid #0d130f;outline:4px solid var(--cream);transition:transform .12s}
+.camx-shutter:active{transform:scale(.92)}
+.camx-btn{height:48px;padding:0 24px;border-radius:999px;background:var(--sage);color:var(--ink);font-size:14.5px;font-weight:800}
+.camx-btn.ghost{background:transparent;color:var(--cream);border:1.5px solid rgba(244,237,218,.5)}
+.camx button:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+
+/* scanner card + review states */
+.paper.photo img{max-height:210px;object-fit:contain}
+.tile .tu{position:absolute;left:-3px;top:-4px;width:17px;height:17px;border-radius:9px;background:var(--mustard);color:var(--ink);font-style:normal;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.note .nbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.note .nbtns button{font-size:12.5px;font-weight:800;border-radius:999px;padding:7px 14px;background:var(--forest);color:var(--cream)}
+.note.info{background:var(--sage);color:var(--ink)}
+.days-in{width:100%;background:transparent;border:0;font-weight:800;font-size:14px;font-family:inherit}
+.cbtn:focus-visible,.cbtn:focus-within,.tile:focus-visible,.det:focus-visible,.cta:focus-visible{outline:3px solid var(--forest);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.beam,.spin{animation:none}.sline,.camx-shutter{transition:none}}
