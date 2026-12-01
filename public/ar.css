@@ -10,7 +10,7 @@
 .ar-bottom{bottom:calc(var(--tab-h) + 14px);gap:36px}
 .vf{width:28px;height:28px}
 .vf.tl,.vf.tr{top:176px}
-.vf.bl,.vf.br{bottom:calc(var(--tab-h) + 170px)}
+.vf.bl,.vf.br{bottom:calc(var(--tab-h) + 112px)}
 .vf.tl,.vf.bl{left:12px}
 .vf.tr,.vf.br{right:12px}
 .anchor{margin-top:calc(var(--H) / -2 - 36px)}

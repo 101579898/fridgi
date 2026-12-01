@@ -498,14 +498,8 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
                 <input type="file" accept="image/*" capture="environment" class="hidden-file" id="roomFile"></label>
             </div>
           </div>
-          <div class="ar-chips">
-            <button class="glass ar-chip" id="focusChip">⚠︎ Highlight expiring</button>
-            <button class="glass ar-chip" id="openAllChip">Open fridge</button>
-          </div>
           <div class="ar-bottom">
-            <button class="glass ar-btn" data-go="shopping" title="Shopping list"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></button>
             <button class="ar-btn big" data-go="scan" title="Scan receipt"><svg viewBox="0 0 24 24"><path d="M12 8v8M8 12h8"/></svg></button>
-            <button class="glass ar-btn" data-go="fridge" title="Inventory"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
           </div>
         </div>
       </section>
@@ -833,7 +827,6 @@ function setDoor(which, open){
   d.classList.toggle('opened', open);
   const anyOpen = $('#doorMain').classList.contains('opened') || $('#doorFrz').classList.contains('opened');
   fridgeEl.classList.toggle('open', anyOpen);
-  $('#openAllChip').textContent = anyOpen ? 'Close fridge' : 'Open fridge';
   if(open && Math.abs(ry)<10){ ry=-30; applyRot(); }
 }
 function zoneLayout(items, floorY){
@@ -898,8 +891,6 @@ arEl.addEventListener('click', e=>{
   const door = e.target.closest('.door');
   if(door){ setDoor(door.dataset.door, !door.classList.contains('opened')); }
 });
-$('#focusChip').addEventListener('click',()=>{ focusOn=!focusOn; $('#focusChip').classList.toggle('on',focusOn); renderFridge(); if(focusOn){ setDoor('main',true); setDoor('frz',true);} });
-$('#openAllChip').addEventListener('click',()=>{ const open = !fridgeEl.classList.contains('open'); setDoor('main',open); setDoor('frz',open); });
 $('#roomFile').addEventListener('change', e=>{
   const f=e.target.files[0]; if(!f) return;
   const url=URL.createObjectURL(f); const b=$('#backdrop'); b.style.backgroundImage=`url(${url})`; b.innerHTML='';
