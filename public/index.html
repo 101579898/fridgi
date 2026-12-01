@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -407,6 +407,9 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
 </style>
 <link rel="stylesheet" href="hardware.css">
 <link rel="stylesheet" href="apple.css">
+<link rel="stylesheet" href="theme.css">
+<meta name="theme-color" content="#000000">
+<script src="theme.js"></script>
 <script src="hardware.js"></script>
 </head>
 <body>
@@ -415,6 +418,13 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
     <h1>Fridgi</h1>
     <div class="sub">Phase 2 · Working AR prototype</div>
     <div class="meta">INTR3010 Immersive Media 1 — Yasmin, Kiara &amp; Mekaeda</div>
+    <div class="box">
+      <h3>Try it on your phone</h3>
+      <div class="qrs">
+        <a href="https://fridgiprototype.web.app/" target="_blank" rel="noopener"><img src="qr-app.svg" alt="QR code to open Fridgi on your phone" width="140" height="140">Scan to open Fridgi</a>
+        <a href="https://www.linkedin.com/in/kiara-gonzalez-layne-3517b2254/" target="_blank" rel="noopener"><img src="qr-linkedin.svg" alt="QR code to Kiara's LinkedIn profile" width="140" height="140">Kiara on LinkedIn</a>
+      </div>
+    </div>
     <div class="box">
       <h3>Try the flow</h3>
       <ol>
@@ -433,7 +443,7 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
   addedAt, expiresAt, addedBy }</pre>
       <p style="margin-top:8px">Here it runs on demo data.</p>
     </div>
-    <button class="btn-ghost" id="resetBtn">Reset demo data</button>
+    <button class="btn-ghost" type="button" data-theme-toggle="text"></button><button class="btn-ghost" id="resetBtn">Reset demo data</button>
   </aside>
 
   <div class="phone" id="phone">
@@ -948,7 +958,7 @@ function acctHTML(){
   const label = u ? (u.isAnonymous ? 'Guest' : String(u.displayName||u.email||'Signed in').split(/[ @]/)[0]) : 'Sign in';
   return `<button class="acct" id="acctBtn">${esc(label)}${u?' ▾':''}</button>`;
 }
-function refreshAcct(){ document.querySelectorAll('.acct-slot').forEach(s=>{ s.innerHTML = acctHTML(); }); }
+function refreshAcct(){ document.querySelectorAll('.acct-slot').forEach(s=>{ s.innerHTML = FridgiTheme.button() + acctHTML(); }); }
 function openAccount(){
   const u = FridgiHooks.user;
   if(!u) openSheet(`<h2 class="sh-title">Connect your fridge</h2>

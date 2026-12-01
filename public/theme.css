@@ -1,0 +1,59 @@
+/* Dark (default) and light themes, plus the QR box in the side panel.
+   Loaded after apple.css. */
+
+/* ---------- theme switch + QR box ---------- */
+.acct-slot{display:flex;align-items:center;gap:8px}
+.themebtn{width:44px;height:44px;margin-top:-8px;border-radius:999px;display:grid;place-items:center;background:var(--bg-card,#fff);color:var(--tint-text,inherit);flex:none}
+.themebtn svg,.notes .btn-ghost svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acct-slot .pill.demo{white-space:nowrap}
+.notes .btn-ghost{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:8px}
+.qrs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.qrs a{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:12px;font-weight:600;line-height:1.35;color:inherit;text-decoration:none}
+.qrs img{width:100%;max-width:140px;aspect-ratio:1;border-radius:10px;background:#fff;display:block}
+.qrs a:focus-visible{outline:3px solid #0a84ff;outline-offset:4px;border-radius:10px}
+
+/* ---------- DARK (default): iOS dark system colours ---------- */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --tint:#0a84ff; --tint-text:#409cff; --tint-soft:rgba(10,132,255,.22);
+  --label:#fff; --label2:#aeaeb2; --bg-grouped:#000; --bg-card:#1c1c1e;
+  --fill:rgba(118,118,128,.28); --separator:rgba(84,84,88,.65);
+  --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
+}
+[data-theme="dark"] .exp-red{background:rgba(255,69,58,.22);color:#ff8a82}
+[data-theme="dark"] .exp-amb{background:rgba(255,159,10,.22);color:#ffc266}
+[data-theme="dark"] .exp-grn{background:rgba(48,209,88,.2);color:#6ee08a}
+[data-theme="dark"] .t-red{color:#ff8a82}
+[data-theme="dark"] .t-amb{color:#ffc266}
+[data-theme="dark"] .banner b,[data-theme="dark"] .offer .on{color:#30d158}
+[data-theme="dark"] .wide .lf{stroke:#30d158}
+[data-theme="dark"] .way.deals svg{stroke:#ff9f0a}
+[data-theme="dark"] .wide svg.ch{stroke:#636366}
+[data-theme="dark"] .cb{border-color:#636366}
+[data-theme="dark"] .cam{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+[data-theme="dark"] .note{background:#3a2a0c;color:#ffd38a}
+[data-theme="dark"] .note.err{background:#3d1513;color:#ffaaa4}
+[data-theme="dark"] .note.info{background:var(--bg-card);color:var(--label2)}
+[data-theme="dark"] .tabs{background:rgba(44,44,46,.72);border-color:rgba(255,255,255,.12);box-shadow:0 8px 28px rgba(0,0,0,.55),0 0 0 .5px rgba(255,255,255,.08)}
+[data-theme="dark"] .sheet{background:rgba(28,28,30,.96)}
+[data-theme="dark"] .sheet .kv div,[data-theme="dark"] .sheet .note.info{background:#2c2c2e}
+[data-theme="dark"] .grab{background:#636366}
+[data-theme="dark"] .toast{background:rgba(72,72,74,.96)}
+@media (prefers-reduced-transparency:reduce){
+  [data-theme="dark"] .tabs,[data-theme="dark"] .sheet{background:#1c1c1e}
+}
+@media (prefers-contrast:more){
+  :root[data-theme="dark"]{--label2:#d1d1d6;--separator:rgba(142,142,147,.7);--tint-text:#70b8ff}
+}
+
+/* ---------- LIGHT: the page around the phone turns light too ---------- */
+[data-theme="light"] body{background:#e8e8ed;color:#1d1d1f}
+[data-theme="light"] .stage{background:#e8e8ed}
+[data-theme="light"] .notes .sub{color:#1c6b30}
+[data-theme="light"] .notes .meta{color:#515154}
+[data-theme="light"] .notes .box{background:#fff;border-color:rgba(0,0,0,.08)}
+[data-theme="light"] .notes .box ol,[data-theme="light"] .notes .box p,[data-theme="light"] .notes .box pre{color:#3a3a3c}
+[data-theme="light"] .notes .box ol b,[data-theme="light"] .notes .box p b{color:#000}
+[data-theme="light"] .notes .btn-ghost{color:#1d1d1f;border-color:rgba(0,0,0,.2);background:#fff}
+[data-theme="light"] .phone{box-shadow:0 0 0 10px #1d1d1f,0 0 0 11px #a1a1a6,0 30px 60px rgba(0,0,0,.22)}
+[data-theme="dark"] body,[data-theme="dark"] .stage{background:#0d0f0e}
