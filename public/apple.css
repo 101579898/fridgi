@@ -139,7 +139,10 @@ button:active{opacity:.7}
 .way small,.wide small,.wide.recipes small{font-size:var(--footnote);font-weight:400;color:var(--label2)}
 .way.deals,.way.coup,.wide.nutri,.wide.recipes{background:var(--bg-card);border:0}
 .way.deals svg{stroke:#c96a00}.way.coup svg{stroke:var(--tint)}
-.wide .lf{stroke:#1c6b30}
+.wide.deals{margin-top:20px;background:var(--bg-card);min-height:72px}
+.wide.deals > svg:first-child{width:44px;height:28px;stroke:#c96a00;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wide.recipes{min-height:72px}
+[data-theme="dark"] .wide.deals > svg:first-child{stroke:#ff9f0a}
 .wide svg.ch{stroke:#aeaeb2}
 .member.me{background:var(--tint-soft);box-shadow:inset 0 0 0 2px var(--tint)}
 

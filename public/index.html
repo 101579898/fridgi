@@ -1324,8 +1324,6 @@ function renderShopping(){
   const el = $('#s-shopping'), S = Store.s, keep = el.scrollTop;
   const open = S.shopping.filter(x=>!x.done), done = S.shopping.filter(x=>x.done).slice(0,4);
   const saving = open.reduce((s,x)=>{ const d = dealFor(x.name); return s + (d ? d.save : 0); }, 0);
-  const deals = COUPONS.filter(c=>c.kind==='deal').length;
-  const topC = open.map(x=>dealFor(x.name)).find(d=>d && d.kind==='coupon') || COUPONS.find(c=>c.kind==='coupon');
   const row = (x, isDone)=>{
     const p = prodInfo(x.name), d = dealFor(x.name), tag = d ? (d.kind==='coupon' ? 'Coupon Available' : 'Weekly Deal') : '';
     return `<li class="${isDone?'done':''}" data-sid="${x.id}"><span class="cb" role="checkbox" aria-checked="${isDone}" aria-label="Mark ${esc(x.name)} as bought">${isDone?'✓':''}</span>
@@ -1341,11 +1339,7 @@ function renderShopping(){
     ${open.length||done.length?'':'<div class="empty">Your list is empty. Add something below.</div>'}
     <form class="addrow" id="shopForm"><input id="shopInput" placeholder="Add to the list…" autocomplete="off" maxlength="60"><button class="btn sm" type="submit">Add</button></form>
     <h2 class="ways-h">More Ways to Save</h2>
-    <div class="ways">
-      <button class="way deals" data-sheet="deals">${IC.ticket}<b>Weekly Deals</b><small>${deals} offers near you ›</small></button>
-      <button class="way coup" data-sheet="coupons">${IC.ticket}<b>Coupons</b><small>${topC?`Save ${money0(topC.save)} on ${esc(topC.item.toLowerCase())}`:'Browse coupons'} ›</small></button>
-    </div>
-    <button class="wide nutri" data-sheet="nutrition">${IC.leaf}<span class="wt"><b>Nutritional Facts</b><small>Spinach · Fibre &amp; Iron Intake</small></span>${IC.chev}</button>
+    <button class="wide deals" data-sheet="deals">${IC.ticket}<span class="wt"><b>Weekly Deals</b><small>${COUPONS.length} deals and coupons near you</small></span>${IC.chev}</button>
     <button class="wide recipes" data-sheet="recipes">${iconHTML({key:'leftover pasta', name:'Pasta'}, 44)}<span class="wt"><b>Recipes for the week</b><small>Plan meals from your fridge</small></span>${IC.chev}</button>`;
   el.scrollTop = keep;
   refreshAcct();
@@ -1358,9 +1352,9 @@ function offerRows(list){
       ${wanted.has(c.item) ? '<span class="on">On your list</span>' : `<button class="btn sm sage" style="margin-top:6px" data-addlist="${esc(c.item)}">Add to list</button>`}</div><div class="deal">${esc(c.deal)}</div></div>`;
   }).join('');
 }
-function openOffers(kind){
-  openSheet(`<h2 class="sh-title">${kind==='deal'?'Weekly Deals':'Coupons'}</h2><p class="muted" style="font-size:12px;margin:4px 0 6px">Demo offers for the prototype.</p>
-    ${offerRows(COUPONS.filter(c=>c.kind===kind))}
+function openOffers(){
+  openSheet(`<h2 class="sh-title">Weekly Deals</h2><p class="muted" style="font-size:12px;margin:4px 0 6px">Deals and coupons. Demo offers for the prototype.</p>
+    ${offerRows(COUPONS)}
     <div class="sh-actions" style="grid-template-columns:1fr"><button class="btn line" data-close>Close</button></div>`);
 }
 function openRecipes(){
@@ -1368,17 +1362,9 @@ function openRecipes(){
     ${scoreRecipes().map(r=>`<button class="recipe" data-recipe="${esc(r.name)}"><span class="em">${r.e}</span><span><b>${esc(r.name)}</b><small>${r.time} min · you have ${r.have}/${r.uses.length}${r.urgent?` · uses ${r.urgent} expiring`:''}</small></span></button>`).join('')}
     <div class="sh-actions" style="grid-template-columns:1fr"><button class="btn line" data-close>Close</button></div>`);
 }
-function openNutrition(){
-  const c = CATALOG['baby spinach'], n = c.n;
-  openSheet(`<div class="sh-head"><div class="em">${iconHTML({key:'baby spinach', name:c.name}, 56)}</div><div><h2>${c.name}</h2><div class="muted" style="font-size:13px;margin-top:6px">Fibre &amp; Iron Intake</div></div></div>
-    <div class="h-sec">Nutrition <small>per serving</small></div>
-    <div class="nut"><div><b>${n[0]}</b><small>kcal</small></div><div><b>${n[1]}g</b><small>protein</small></div><div><b>${n[2]}g</b><small>carbs</small></div><div><b>${n[3]}g</b><small>fat</small></div></div>
-    <p class="muted" style="font-size:13px;line-height:1.5;margin-top:12px">Leafy greens like spinach are a good source of iron, fibre and vitamin K. Tap any item in My Fridge to see its own facts.</p>
-    <div class="sh-actions" style="grid-template-columns:1fr"><button class="btn line" data-close>Close</button></div>`);
-}
 $('#s-shopping').addEventListener('click', e=>{
   const s = e.target.closest('[data-sheet]');
-  if(s){ const k = s.dataset.sheet; return k==='deals' ? openOffers('deal') : k==='coupons' ? openOffers('coupon') : k==='nutrition' ? openNutrition() : openRecipes(); }
+  if(s) return s.dataset.sheet==='deals' ? openOffers() : openRecipes();
   const li = e.target.closest('[data-sid]'); if(li) Store.toggleShop(li.dataset.sid);
 });
 $('#s-shopping').addEventListener('submit', e=>{
