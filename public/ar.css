@@ -1,0 +1,54 @@
+/* AR View: roomier controls and a shaded fridge. Loaded last. */
+
+/* ---------- spacing: controls pushed to the edges, fridge in the clear middle ---------- */
+.ar-top{top:52px;padding:0 20px;gap:16px}
+.ar-top > div{gap:14px !important}
+.ar-top .ar-pill,.ar-top .ar-back{margin-top:0 !important}
+.ar-back,.ar-pill{font-size:13px;padding:0 16px;white-space:nowrap}
+.ar-chips{bottom:calc(var(--tab-h) + 108px);gap:16px}
+.ar-chip{padding:0 18px;font-size:13px;white-space:nowrap}
+.ar-bottom{bottom:calc(var(--tab-h) + 14px);gap:36px}
+.vf{width:28px;height:28px}
+.vf.tl,.vf.tr{top:176px}
+.vf.bl,.vf.br{bottom:calc(var(--tab-h) + 170px)}
+.vf.tl,.vf.bl{left:12px}
+.vf.tr,.vf.br{right:12px}
+.anchor{margin-top:calc(var(--H) / -2 - 36px)}
+@media (max-width:520px){
+  .ar-top{top:calc(14px + env(safe-area-inset-top))}
+  .vf.tl,.vf.tr{top:calc(134px + env(safe-area-inset-top))}
+}
+/* narrow phones: stack the counter and photo buttons without crowding */
+@media (max-width:360px){
+  .ar-top{padding:0 12px;gap:8px}
+  .ar-back,.ar-pill{font-size:12px;padding:0 12px}
+  .ar-chips{gap:8px}
+}
+
+/* ---------- fridge shading (light comes from the upper left) ---------- */
+.door .front{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.16),transparent 22%,transparent 68%,rgba(24,60,30,.22)),
+    linear-gradient(100deg,#c9e8c7 0,#d8f0d6 9%,#b2d9b1 30%,#9fcb9d 68%,#86b585 92%,#78a877 100%);
+  box-shadow:inset 2px 2px 1px rgba(255,255,255,.65),inset -3px -3px 2px rgba(32,70,38,.28),inset -16px -18px 34px rgba(24,60,30,.18),inset 10px 8px 22px rgba(255,255,255,.2);
+}
+.door.frz .front{box-shadow:inset 2px 2px 1px rgba(255,255,255,.65),inset -3px -3px 2px rgba(32,70,38,.3),inset -14px -12px 26px rgba(24,60,30,.18),0 6px 9px -3px rgba(20,48,26,.45)}
+.f.side.l,.f.side.r{filter:none}
+.f.side.r{background:
+  linear-gradient(180deg,rgba(255,255,255,.12),transparent 25%,transparent 60%,rgba(12,36,18,.35)),
+  linear-gradient(90deg,#557f56 0,#79a879 14%,#86b585 45%,#6d9b6d 100%)}
+.f.side.l{background:
+  linear-gradient(180deg,rgba(255,255,255,.08),transparent 25%,transparent 55%,rgba(8,28,12,.4)),
+  linear-gradient(90deg,#4f774f 0,#6f9d6f 55%,#5d895d 100%)}
+.f.topf{background:linear-gradient(160deg,#e0f3de 0,#bfe0bd 45%,#99c497 100%)}
+.handle{background:linear-gradient(90deg,#9fa39b 0,#fdfdfb 38%,#e4e6df 62%,#9a9e95 100%);
+  box-shadow:-3px 5px 6px rgba(18,44,24,.4),-1px 1px 1px rgba(18,44,24,.35)}
+.logo{text-shadow:0 1px 1px rgba(30,66,36,.4),0 -1px 0 rgba(255,255,255,.35)}
+/* inside: darker toward the corners and under each shelf */
+.f.in.back{box-shadow:inset 0 22px 30px -10px rgba(80,62,30,.28),inset 14px 0 22px -10px rgba(80,62,30,.22),inset -14px 0 22px -10px rgba(80,62,30,.22),inset 0 -26px 30px -14px rgba(80,62,30,.3)}
+.f.in.l,.f.in.r{box-shadow:inset 0 0 36px rgba(80,62,30,.26)}
+.f.in.t,.f.in.b{box-shadow:inset 0 0 28px rgba(80,62,30,.24)}
+.shelf{box-shadow:0 0 14px rgba(70,55,28,.28)}
+.door .inner{box-shadow:inset 0 0 0 6px #a5d0a4,inset 0 0 26px 6px rgba(60,86,52,.25)}
+/* soft contact shadow on the floor */
+.shadow{left:-80px;right:-80px;background:radial-gradient(ellipse at center,rgba(0,0,0,.7) 0,rgba(0,0,0,.45) 26%,rgba(0,0,0,.16) 48%,transparent 68%)}

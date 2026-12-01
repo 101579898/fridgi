@@ -10,12 +10,12 @@
 .qrs{display:grid;justify-content:center;grid-template-columns:140px}
 .qrs a{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:12px;font-weight:600;line-height:1.35;color:inherit;text-decoration:none}
 .qrs img{width:100%;max-width:140px;aspect-ratio:1;border-radius:10px;background:#fff;display:block}
-.qrs a:focus-visible{outline:3px solid #0a84ff;outline-offset:4px;border-radius:10px}
+.qrs a:focus-visible{outline:3px solid #6fa86a;outline-offset:4px;border-radius:10px}
 
 /* ---------- DARK (default): iOS dark system colours ---------- */
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --tint:#0a84ff; --tint-text:#409cff; --tint-soft:rgba(10,132,255,.22);
+  --tint:#a9d3a8; --on-tint:#10301a; --tint-text:#a9d3a8; --tint-soft:rgba(169,211,168,.2);
   --label:#fff; --label2:#aeaeb2; --bg-grouped:#000; --bg-card:#1c1c1e;
   --fill:rgba(118,118,128,.28); --separator:rgba(84,84,88,.65);
   --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
@@ -43,7 +43,7 @@
   [data-theme="dark"] .tabs,[data-theme="dark"] .sheet{background:#1c1c1e}
 }
 @media (prefers-contrast:more){
-  :root[data-theme="dark"]{--label2:#d1d1d6;--separator:rgba(142,142,147,.7);--tint-text:#70b8ff}
+  :root[data-theme="dark"]{--label2:#d1d1d6;--separator:rgba(142,142,147,.7);--tint-text:#cdeccc}
 }
 
 /* ---------- LIGHT: the page around the phone turns light too ---------- */

@@ -408,6 +408,7 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
 <link rel="stylesheet" href="hardware.css">
 <link rel="stylesheet" href="apple.css">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ar.css">
 <meta name="theme-color" content="#000000">
 <script src="theme.js"></script>
 <script src="hardware.js"></script>
@@ -816,7 +817,7 @@ function openRecipe(name){
    ========================================================= */
 const fridgeEl = $('#fridge'), arEl = $('#ar'), anchorEl = $('#anchor');
 let ry=-28, rx=12, sc=1, placed=false, focusOn=false, newIds=new Set();
-function fitScale(){ const h=arEl.clientHeight||700, w=arEl.clientWidth||390; return Math.min(.86, (h-240)/420, (w-60)/330); }
+function fitScale(){ const h=arEl.clientHeight||700, w=arEl.clientWidth||390; return Math.min(.72, (h-370)/470, (w-96)/330); }
 function applyRot(){ fridgeEl.style.setProperty('--ry',ry); fridgeEl.style.setProperty('--rx',rx); fridgeEl.style.setProperty('--s',(sc*fitScale()).toFixed(3)); }
 function enterAR(){
   applyRot();
