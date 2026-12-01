@@ -7,7 +7,7 @@
 .themebtn svg,.notes .btn-ghost svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .acct-slot .pill.demo{white-space:nowrap}
 .notes .btn-ghost{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:8px}
-.qrs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.qrs{display:grid;justify-content:center;grid-template-columns:140px}
 .qrs a{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:12px;font-weight:600;line-height:1.35;color:inherit;text-decoration:none}
 .qrs img{width:100%;max-width:140px;aspect-ratio:1;border-radius:10px;background:#fff;display:block}
 .qrs a:focus-visible{outline:3px solid #0a84ff;outline-offset:4px;border-radius:10px}
