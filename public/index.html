@@ -1421,7 +1421,8 @@ function openARList(){
   const all = [...Store.s.items].sort((a,b)=>a.expiresAt-b.expiresAt);
   const urgent = all.filter(i=>daysLeft(i)<=2), rest = all.filter(i=>daysLeft(i)>2);
   const group = (title, list) => list.length ? `<div class="h-sec">${title} <small>${list.length}</small></div><div class="inv">${list.map(rowHTML).join('')}</div>` : '';
-  openSheet(`<h2 class="sh-title">In your fridge</h2>
+  openSheet(`<h2 class="sh-title" data-arlist>In your fridge</h2>
+    ${all.length ? '<p class="muted" style="font-size:12.5px;margin-top:4px">Swipe an item right to delete it.</p>' : ''}
     ${all.length ? group('Needs attention', urgent) + group(urgent.length?'Everything else':'All items', rest) : '<div class="empty">Nothing in your fridge yet.</div>'}
     <div class="sh-actions" style="grid-template-columns:1fr"><button class="btn line" data-close>Close</button></div>`);
 }
@@ -1443,6 +1444,8 @@ $('#resetBtn').addEventListener('click',()=>{ Store.reset(); placed=false; setDo
 { const h = location.hash.slice(1); go(HASH_ALIAS[h] || (SCREENS.includes(h) ? h : 'scan')); }
 </script>
 
+
+<script src="swipe.js"></script>
 
 <!-- =========================================================
      Firebase live mode. Only runs when this page is served by
@@ -1467,7 +1470,7 @@ $('#resetBtn').addEventListener('click',()=>{ Store.reset(); placed=false; setDo
   const [{ initializeApp }, A, F, AI] = libs;
   const app = initializeApp(cfg);
   const auth = A.getAuth(app), db = F.getFirestore(app);
-  const { collection, doc, updateDoc, deleteDoc, onSnapshot, Timestamp, serverTimestamp, writeBatch, increment } = F;
+  const { collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, Timestamp, serverTimestamp, writeBatch, increment } = F;
 
   /* ---- Gemini receipt reader (same approach as the team's scanner) ---- */
   const ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
@@ -1575,6 +1578,11 @@ Skip non-food items, taxes, totals, discounts, deposits and payment lines.`;
   Store.toss = function (id) {
     const it = this.s.items.find(i => i.id === id); if (!it) return;
     deleteDoc(doc(col, id)).catch(fail); this.log(`threw out the <b>${it.name}</b>`); this.save();
+  };
+  Store.restore = function (it) {
+    setDoc(doc(col, it.id), { name: it.name, category: toRemote(it.cat), quantity: it.qty, price: it.price || 0,
+      addedAt: Timestamp.fromMillis(it.addedAt), expiresAt: Timestamp.fromMillis(it.expiresAt), addedBy: it.addedBy }).catch(fail);
+    this.log(`put the <b>${esc(it.name)}</b> back`); this.save();
   };
   Store.reset = function () { const items = this.s.items; this.s = seed(); this.s.items = items; this.save(); };
 

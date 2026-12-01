@@ -57,3 +57,15 @@
 button.ar-pill{cursor:pointer;color:#fff}
 .sheet .inv .irow{width:100%}
 [data-theme="dark"] .sheet .inv{background:#2c2c2e}
+
+/* swipe right to delete */
+.inv{overflow:hidden}
+.irow{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.irow img{pointer-events:none;-webkit-user-drag:none}
+.irow.swiping::before{content:"Delete";position:absolute;top:0;bottom:0;right:100%;width:600px;display:flex;align-items:center;justify-content:flex-end;
+  padding-right:18px;margin-right:2px;background:#8e2a24;color:#fff;font-size:14px;font-weight:700}
+.irow.swiping.armed::before{content:"Release to delete";background:#d70015}
+.undobar{position:absolute;left:16px;right:16px;bottom:calc(var(--tab-h) + 12px);z-index:75;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:52px;padding:4px 6px 4px 18px;border-radius:999px;background:rgba(72,72,74,.97);color:#fff;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.undobar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undobar button{min-height:44px;padding:0 18px;border-radius:999px;background:var(--tint);color:var(--on-tint);font-weight:700;flex:none}
