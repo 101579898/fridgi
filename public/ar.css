@@ -52,3 +52,8 @@
 .door .inner{box-shadow:inset 0 0 0 6px #a5d0a4,inset 0 0 26px 6px rgba(60,86,52,.25)}
 /* soft contact shadow on the floor */
 .shadow{left:-80px;right:-80px;background:radial-gradient(ellipse at center,rgba(0,0,0,.7) 0,rgba(0,0,0,.45) 26%,rgba(0,0,0,.16) 48%,transparent 68%)}
+
+/* item count opens the list */
+button.ar-pill{cursor:pointer;color:#fff}
+.sheet .inv .irow{width:100%}
+[data-theme="dark"] .sheet .inv{background:#2c2c2e}

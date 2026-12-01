@@ -493,7 +493,7 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
           <div class="ar-top">
             <button class="glass ar-back" data-go="fridge">‹ My Fridge</button>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
-              <div class="glass ar-pill" id="arPill"></div>
+              <button type="button" class="glass ar-pill" id="arPill" aria-haspopup="dialog" title="See the list"></button>
               <label class="glass ar-pill" style="cursor:pointer;margin-top:0" title="Use a photo of your kitchen as the AR backdrop">📷 Room photo
                 <input type="file" accept="image/*" capture="environment" class="hidden-file" id="roomFile"></label>
             </div>
@@ -861,7 +861,7 @@ function renderFridge(){
   $('#doorInner').innerHTML = bins.map(b=>`<div class="bin">${b.map(it=>{const d=daysLeft(it);return `<span class="item2d ${d<=2?'urgent':''}" data-id="${it.id}" title="${esc(it.name)}">${iconHTML(it,26)}${it.qty>1?`<span class="qty">${it.qty}</span>`:''}<span class="ring"></span></span>`}).join('')}</div>`).join('');
   $('#frzInner').innerHTML = `<div class="bin" style="border-bottom-color:#cfe6ef;min-height:60px;opacity:.8"><span style="font-size:11px;color:#6a8a96;font-weight:700">❄︎ −18°C</span></div>`;
   const total = S.items.length, urgent = S.items.filter(i=>daysLeft(i)<=2).length;
-  $('#arPill').innerHTML = `${urgent?'<span class="dot"></span>':''}${total} items · ${urgent} need attention`;
+  $('#arPill').innerHTML = `${urgent?'<span class="dot"></span>':''}${total} item${total===1?'':'s'} · ${urgent} need${urgent===1?'s':''} attention <span aria-hidden="true">▾</span>`;
   $('#doorBadge').textContent = urgent ? `⚠︎ ${urgent} expiring` : '✓ all fresh';
   fridgeEl.classList.toggle('focus', focusOn);
 }
@@ -1415,6 +1415,18 @@ $('#s-household').addEventListener('click', e=>{
   const m = e.target.closest('[data-me]'); if(m){ Store.setMe(m.dataset.me); toast(`Now using Fridgi as ${PEOPLE[m.dataset.me].name}`); return; }
   const li = e.target.closest('[data-sid]'); if(li) Store.toggleShop(li.dataset.sid);
 });
+
+/* ---------- AR View: tap the item count to see everything as a list ---------- */
+function openARList(){
+  const all = [...Store.s.items].sort((a,b)=>a.expiresAt-b.expiresAt);
+  const urgent = all.filter(i=>daysLeft(i)<=2), rest = all.filter(i=>daysLeft(i)>2);
+  const group = (title, list) => list.length ? `<div class="h-sec">${title} <small>${list.length}</small></div><div class="inv">${list.map(rowHTML).join('')}</div>` : '';
+  openSheet(`<h2 class="sh-title">In your fridge</h2>
+    ${all.length ? group('Needs attention', urgent) + group(urgent.length?'Everything else':'All items', rest) : '<div class="empty">Nothing in your fridge yet.</div>'}
+    <div class="sh-actions" style="grid-template-columns:1fr"><button class="btn line" data-close>Close</button></div>`);
+}
+$('#arPill').addEventListener('click', openARList);
+$('#sheet').addEventListener('click', e=>{ const r = e.target.closest('[data-open]'); if(r) openItem(r.dataset.open); });
 
 /* ---------- render + start ---------- */
 function render(){
