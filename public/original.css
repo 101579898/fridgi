@@ -1,0 +1,84 @@
+/* =========================================================
+   The original look (Phase 1 "Café Finder"): warm cream, burgundy,
+   serif headlines with an italic word, soft tinted cards, a burgundy
+   header bar and a flat bottom bar. Loaded last, so removing the
+   <link href="original.css"> line goes back to the Apple look.
+   ========================================================= */
+:root{
+  --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --tab-h:calc(68px + env(safe-area-inset-bottom));
+}
+:root[data-theme="light"]{
+  --bg-grouped:#f3f0e8; --bg-card:#fffdf8; --label:#2b2021; --label2:#6e6460;
+  --separator:rgba(110,50,52,.14); --fill:rgba(110,50,52,.07); --card-line:rgba(110,50,52,.1);
+  --title:#6a262b; --accent2:#a24d58; --brand1:#7f3135; --brand2:#692529; --on-brand:#fbefe9;
+  --nav-active:#7f3135; --nav-active-bg:rgba(127,49,53,.1);
+  --g-tan:linear-gradient(145deg,#eee4d1,#dccdb3); --g-sage:linear-gradient(145deg,#e6e7d5,#d2d6c1);
+  --g-pink:linear-gradient(145deg,#f4dcd9,#e8c2bf); --g-mauve:linear-gradient(145deg,#eaddda,#d9c7c4);
+}
+:root[data-theme="dark"]{
+  --bg-grouped:#150f10; --bg-card:#241a1b; --label:#f4ebe6; --label2:#b9aaa6;
+  --separator:rgba(255,232,226,.13); --fill:rgba(255,232,226,.09); --card-line:rgba(255,232,226,.09);
+  --title:#f0dbd5; --accent2:#e6a1a8; --brand1:#552126; --brand2:#42191d; --on-brand:#f7e8e2;
+  --nav-active:#f0b9bf; --nav-active-bg:rgba(240,185,191,.14);
+  --g-tan:linear-gradient(145deg,#3a3126,#2e261d); --g-sage:linear-gradient(145deg,#2c3127,#242921);
+  --g-pink:linear-gradient(145deg,#422729,#351e20); --g-mauve:linear-gradient(145deg,#34272b,#2b1f23);
+}
+
+/* ---------- header bar ---------- */
+.phone .screen:not(#s-ar){--sp-top:52px;padding-top:var(--sp-top)}
+@media (max-width:520px){.phone .screen:not(#s-ar){--sp-top:calc(22px + env(safe-area-inset-top))}}
+:root .phone .hd-top{align-items:center;margin:calc(-1 * var(--sp-top)) -16px 0;padding:calc(var(--sp-top) - 6px) 16px 14px;
+  background:linear-gradient(180deg,var(--brand1),var(--brand2));box-shadow:0 2px 12px rgba(60,16,18,.28)}
+.phone .wm{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.4rem;font-weight:600;letter-spacing:-.01em;color:var(--on-brand)}
+.phone .wm::before{content:"";width:36px;height:36px;border-radius:10px;flex:none;
+  background:#f6efe4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f3135' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='2.5' width='14' height='19' rx='3'/%3E%3Cpath d='M5 10h14M9 6v1.5M9 13v3'/%3E%3C/svg%3E") center/22px no-repeat}
+:root .phone .acct,:root .phone .themebtn{margin-top:0;background:rgba(255,255,255,.16);color:var(--on-brand)}
+:root .phone .pill.demo{background:rgba(255,255,255,.16);color:var(--on-brand)}
+.phone .eyebrow{margin-top:16px}
+
+/* ---------- headlines: serif, with one italic word ---------- */
+.phone .title{margin-top:6px;font-family:var(--serif);font-weight:600;font-size:2.15rem;line-height:1.08;letter-spacing:-.015em;color:var(--title)}
+.phone .title em{font-style:italic;font-weight:500;color:var(--accent2)}
+.phone .sub{margin-top:8px}
+:root .phone .ready-h h2,:root .phone .inv-h h2,:root .phone .sec-h h2,:root .phone .pick-h h2,:root .phone .ways-h,:root .phone .sh-title,:root .phone .sheet .sh-head h2{
+  font-family:var(--serif);font-weight:600;letter-spacing:-.01em;color:var(--title)}
+:root .phone .sheet .sh-head h2{text-transform:uppercase;letter-spacing:.03em;font-size:1.45rem}
+.phone .sheet .sub2{font-style:italic;color:var(--accent2)}
+:root .phone .wide b,:root .phone .way b{font-family:var(--serif);font-weight:600;font-size:1.1rem;color:var(--title)}
+
+/* ---------- search ---------- */
+.phone .searchbar{display:flex;align-items:center;gap:10px;margin-top:16px;padding:0 14px;min-height:50px;border-radius:14px;
+  background:var(--bg-card);border:1px solid var(--card-line);box-shadow:0 2px 10px rgba(80,40,40,.07)}
+.phone .searchbar svg{width:20px;height:20px;stroke:var(--label2);fill:none;stroke-width:1.8;stroke-linecap:round;flex:none}
+.phone .searchbar input{flex:1;min-width:0;min-height:48px;border:0;outline:0;background:transparent;color:var(--label);font-size:var(--callout);-webkit-appearance:none;appearance:none}
+.phone .searchbar input::placeholder{color:var(--label2)}
+.phone .searchbar:focus-within{border-color:var(--title)}
+
+/* ---------- soft tinted cards ---------- */
+:root .phone .fcard{background:var(--g-tan);border:1px solid var(--card-line)}
+:root .phone .stat{border:1px solid var(--card-line)}
+:root .phone .stat:nth-child(1){background:var(--g-tan)}
+:root .phone .stat:nth-child(2){background:var(--g-pink)}
+:root .phone .stat:nth-child(3){background:var(--g-sage)}
+:root .phone .soon{background:var(--g-sage);border:1px solid var(--card-line)}
+:root .phone .member{background:var(--g-mauve);border:1px solid var(--card-line)}
+:root .phone .member.me{background:var(--g-mauve);box-shadow:inset 0 0 0 2px var(--title)}
+:root .phone .wide.deals{background:var(--g-pink);border:1px solid var(--card-line)}
+:root .phone .wide.recipes{background:var(--g-sage);border:1px solid var(--card-line)}
+:root .phone .tile{background:var(--g-tan);border:1px solid var(--card-line)}
+:root .phone .cbtn{border:1px solid var(--card-line)}
+:root .phone .cbtn.main{border:0}
+:root .phone .inv,:root .phone .shop,:root .phone .feed,:root .phone .rlist{border:1px solid var(--card-line)}
+:root .phone .banner{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:var(--on-brand);border:0}
+:root .phone .banner small,:root .phone .banner span{color:rgba(251,239,233,.8)}
+:root .phone .banner b{color:#f6dca8}
+.phone .cam{background:#2b1b1d}
+:root .phone .sheet .kv div{background:var(--fill)}
+
+/* ---------- flat bottom bar ---------- */
+:root .phone .tabs{left:0;right:0;bottom:0;height:var(--tab-h);padding:6px 8px env(safe-area-inset-bottom);gap:4px;border-radius:0;border:0;border-top:1px solid var(--separator);
+  background:var(--bg-card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -8px 24px rgba(40,10,12,.08)}
+:root .phone .tab{border-radius:14px;color:var(--label2);gap:3px}
+:root .phone .tab.active{background:var(--nav-active-bg);color:var(--nav-active)}
+@media (prefers-reduced-transparency:reduce){:root .phone .tabs{background:var(--bg-card)}}

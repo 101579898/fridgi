@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Fridgi — Working AR Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Fridgi design tokens (from the Figma: cream, forest green, sage, mustard) */
@@ -409,6 +409,7 @@ h2.sec{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
 <link rel="stylesheet" href="apple.css?v=2">
 <link rel="stylesheet" href="theme.css?v=2">
 <link rel="stylesheet" href="ar.css?v=2">
+<link rel="stylesheet" href="original.css?v=1">
 <meta name="theme-color" content="#000000">
 <script src="theme.js?v=2"></script>
 <script src="hardware.js?v=2"></script>
@@ -1095,7 +1096,7 @@ const IC = {
 function scanShell(){
   return `
     <div class="hd"><div class="hd-top"><div class="wm">Fridgi</div><div class="acct-slot"></div></div><div class="eyebrow">01 / SCAN &amp; SORT</div></div>
-    <h1 class="title">Scan your receipt</h1>
+    <h1 class="title">Scan your <em>receipt</em></h1>
     <p class="sub">Point your camera at a grocery receipt.</p>
     <div class="cam">
       <div class="cam-top"><span id="camLabel"></span><button class="arpill" data-go="ar" aria-label="Open AR View">AR</button></div>
@@ -1262,7 +1263,17 @@ $('#sheet').addEventListener('submit', e=>{
 /* =========================================================
    02  MY FRIDGE  (illustration + inventory list)
    ========================================================= */
-let invFilter = 'all';
+let invFilter = 'all', invQuery = '';
+function invList(){
+  return Store.s.items
+    .filter(i=> (invFilter==='all' || (invFilter==='soon' ? daysLeft(i)<=3 : i.cat===invFilter)) && (!invQuery || i.name.toLowerCase().includes(invQuery)))
+    .sort((a,b)=>a.expiresAt-b.expiresAt);
+}
+function invRowsHTML(list){
+  return list.length ? list.map(rowHTML).join('')
+    : invQuery ? `<div class="empty">No matches for “${esc(invQuery)}”.</div>`
+    : `<div class="empty">Nothing here yet.<br><br><button class="btn sm" data-go="scan">Scan a receipt</button></div>`;
+}
 function rowHTML(i){
   const d = daysLeft(i), cls = d<=1?'t-red':d<=3?'t-amb':'';
   const when = d<0 ? 'Expired' : d===0 ? 'Use today' : `${d} day${d===1?'':'s'} left`;
@@ -1275,12 +1286,13 @@ function renderMyFridge(){
   const soonN = items.filter(i=>daysLeft(i)<=3).length;
   if(invFilter!=='all' && !(invFilter==='soon' && soonN) && !present.includes(invFilter)) invFilter = 'all';
   const chips = [['all','All'], ...(soonN?[['soon','⚠︎ Expiring']]:[]), ...present.map(k=>[k, CAT_SHORT[k]])];
-  const list = items.filter(i=> invFilter==='all' || (invFilter==='soon' ? daysLeft(i)<=3 : i.cat===invFilter)).sort((a,b)=>a.expiresAt-b.expiresAt);
+  const list = invList();
   const last = items.length ? ago(Math.max(...items.map(i=>i.addedAt))) : null;
   el.innerHTML = `
     <div class="hd"><div class="hd-top"><div class="wm">Fridgi</div><div class="acct-slot"></div></div><div class="eyebrow">02 / SHARED INVENTORY</div></div>
-    <h1 class="title">What's in your fridge?</h1>
+    <h1 class="title">What's in your <em>fridge</em>?</h1>
     <p class="sub"><button id="whoBtn" title="Switch roommate">Shared Kitchen ▾</button> &nbsp;-&nbsp; ${present.length} Grocery Type${present.length===1?'':'s'}</p>
+    <label class="searchbar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="invSearch" type="search" placeholder="Search your fridge" autocomplete="off" value="${esc(invQuery)}" aria-label="Search your fridge"></label>
     <div class="fcard"><span class="cnt">${items.length} ITEM${items.length===1?'':'S'}</span>
       <button class="arbtn" data-go="ar">${IC.cube}AR View</button>
       <img class="ico" src="icons/fridge.webp" alt="Your fridge" data-go="ar" style="cursor:pointer">
@@ -1288,18 +1300,23 @@ function renderMyFridge(){
     ${expiryHTML()}
     <div class="inv-h"><h2>Your Inventory</h2><button id="viewAll">View All ›</button></div>
     <div class="chips">${chips.map(([k,v])=>`<button class="chip ${invFilter===k?'on':''}" data-f="${k}">${v}</button>`).join('')}</div>
-    <div class="inv">${list.length ? list.map(rowHTML).join('') : `<div class="empty">Nothing here yet.<br><br><button class="btn sm" data-go="scan">Scan a receipt</button></div>`}</div>
+    <div class="inv">${invRowsHTML(list)}</div>
     ${cookHTML()}
     ${last?`<div class="updated">Last updated ${last==='now'?'just now':last+' ago'}</div>`:''}`;
   el.scrollTop = keep;
   refreshAcct();
 }
+$('#s-fridge').addEventListener('input', e=>{
+  if(e.target.id!=='invSearch') return;
+  invQuery = e.target.value.trim().toLowerCase();
+  document.querySelector('#s-fridge .inv').innerHTML = invRowsHTML(invList());
+});
 $('#s-fridge').addEventListener('click', e=>{
   if(e.target.closest('#whoBtn')) return openWho();
   const u = e.target.closest('[data-use]');
   if(u){ const it = Store.use(u.dataset.use); if(it) toast(`${PEOPLE[Store.s.me].name} used ${it.name}${it.qty<=0?' · added to list':''}`); return; }
   const rc = e.target.closest('[data-recipe]'); if(rc) return openRecipe(rc.dataset.recipe);
-  if(e.target.closest('#viewAll')){ invFilter='all'; return renderMyFridge(); }
+  if(e.target.closest('#viewAll')){ invFilter='all'; invQuery=''; return renderMyFridge(); }
   const c = e.target.closest('[data-f]'); if(c){ invFilter = c.dataset.f; return renderMyFridge(); }
   const r = e.target.closest('[data-open]'); if(r) openItem(r.dataset.open);
 });
@@ -1322,7 +1339,7 @@ function renderShopping(){
   };
   el.innerHTML = `
     <div class="hd"><div class="hd-top"><div class="wm">Fridgi</div><div class="acct-slot"></div></div><div class="eyebrow">03 / PLAN &amp; SAVE</div></div>
-    <h1 class="title">The shopping list</h1>
+    <h1 class="title">The <em>shopping</em> list</h1>
     <p class="sub">Make the most of what you already have.</p>
     <div class="banner"><small>THE WEEKLY SHOP</small><b>${money(saving)}</b><span>Potential Savings and Deals</span><img class="ico" src="icons/apples-bag.webp" alt=""></div>
     <div class="pick-h"><h2>To Pick Up</h2><span>${open.length} Item${open.length===1?'':'s'}</span></div>
@@ -1400,7 +1417,7 @@ function renderHousehold(){
   const person = p => (PEOPLE[p] ? PEOPLE[p].name : 'Someone');
   el.innerHTML = `
     <div class="hd"><div class="hd-top"><div class="wm">Fridgi</div><div class="acct-slot"></div></div><div class="eyebrow">04 / SHARED KITCHEN</div></div>
-    <h1 class="title">Household</h1>
+    <h1 class="title">Our <em>household</em></h1>
     <p class="sub">Everyone sees the same fridge, so nobody buys a duplicate and everyone knows who finished the milk.</p>
     <div class="members">${Object.keys(PEOPLE).map(p=>`<button class="member ${p===S.me?'me':''}" data-me="${p}">${av(p)}<b>${PEOPLE[p].name}${p===S.me?' (you)':''}</b><small>${added[p]||0} items added</small></button>`).join('')}</div>
     <div class="sec-h"><h2>Shopping list</h2><small>${open.length} to buy</small></div>
