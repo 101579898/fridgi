@@ -34,3 +34,11 @@
 .days-in{width:100%;background:transparent;border:0;font-weight:800;font-size:14px;font-family:inherit}
 .cbtn:focus-visible,.cbtn:focus-within,.tile:focus-visible,.det:focus-visible,.cta:focus-visible{outline:3px solid var(--forest);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.beam,.spin{animation:none}.sline,.camx-shutter{transition:none}}
+
+/* camera card before a photo is taken */
+.phone .camconnect{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:188px;border-radius:12px;color:#fff;text-align:center}
+.camconnect .camdot{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--tint,#a9d3a8);color:var(--on-tint,#10301a)}
+.camconnect svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.camconnect b{font-size:15px;font-weight:700;line-height:1.25}
+.camconnect small{font-size:12px;color:rgba(255,255,255,.72);line-height:1.3}
+.phone .camconnect:focus-visible{outline:3px solid var(--tint,#a9d3a8);outline-offset:2px}
