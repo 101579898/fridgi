@@ -115,7 +115,7 @@ Skip non-food items, taxes, totals, discounts, deposits and payment lines.`
         : navigator.onLine === false ? 'You’re offline. Reconnect and try again.'
         : /429|quota/i.test(error.message) ? 'Today’s free receipt scans are used up. Enter groceries by hand for now.'
         : 'We couldn’t read grocery names and prices. Try a brighter, flatter photo or enter them by hand.'
-      sheet('Check Your Receipt', '<p class="hint">' + reason + '</p>' + cta('captureMode', 'Take Another Photo') + btn('upload', 'Choose a Photo', 'alt') + btn('manual', 'Enter Manually', 'alt'))
+      sheet('Check Your Receipt', '<p class="hint">' + reason + '</p>' + cta('captureMode', 'Take Another Photo') + btn('manual', 'Enter Manually', 'alt'))
     }
   }
 })()

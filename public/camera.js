@@ -22,7 +22,7 @@ async function startVideo(ar=false){
  }catch{
   if(ticket!==requestId)return
   if(ar)stage('unavailable')
-  else $('#camera-hint').innerHTML='Camera unavailable. Upload a receipt or '+btn('sample','try the sample receipt','inline')
+  else $('#camera-hint').innerHTML='Camera not connected. Allow camera access, then '+btn('captureMode','try again','inline')
  }
 }
 function attachVideo(){
@@ -45,7 +45,7 @@ function cameraBar(right,title='Fridge',back='home'){
 function captureView(){
  flash=false
  return `<video autoplay muted playsinline></video>${cameraBar(small('torch','zap-off','Flash'),'Receipt Capture','scan')}<div class="capture-area"><div class="corners">${corners}</div><div id="camera-hint">Fit Your Receipt Inside the Frame</div></div>
- <div class="shutter-row">${btn('upload',icon('image',21)+'Upload','camera-tool')}${btn('shutter','<span></span>','shutter','Capture receipt')}${btn('manual',icon('pencil-line',21)+'Manual','camera-tool')}</div>`
+ <div class="shutter-row">${'<span class="camera-tool"></span>'}${btn('shutter','<span></span>','shutter','Capture receipt')}${btn('manual',icon('pencil-line',21)+'Manual','camera-tool')}</div>`
 }
 function takePicture(){
  const v=$('video')
@@ -111,7 +111,7 @@ async function readPhoto(photo){
   if(!lines.length)throw Error()
   acceptReceipt({name:'Scanned Receipt',date:today(),lines})
  }catch{
-  if(progress.isConnected)sheet('Check Your Receipt','<p class="hint">We couldn’t read matching grocery names and prices. Try a brighter photo or enter groceries by hand.</p>'+cta('upload','Choose Another Photo')+btn('manual','Enter Manually','alt'))
+  if(progress.isConnected)sheet('Check Your Receipt','<p class="hint">We couldn’t read matching grocery names and prices. Try a brighter photo or enter groceries by hand.</p>'+cta('captureMode','Take Another Photo')+btn('manual','Enter Manually','alt'))
  }finally{if(uri)URL.revokeObjectURL(uri);worker?.terminate()}
 }
 function stage(name){

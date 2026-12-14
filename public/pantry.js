@@ -153,8 +153,8 @@ function finder(mode){
 function scanner(){
  const r=home.receipts[0]
  return heading('Scan Receipt')+`<section class="panel scroll scanpage">
- ${image('pocket','scene')}${cta('captureMode',icon('camera',20)+'Take a Photo')}
- <div class="sources">${btn('upload',icon('image',17)+'Upload Receipt')}${btn('manual',icon('pencil-line',17)+'Enter Manually')}</div>
+ ${image('pocket','scene')}${cta('captureMode',icon('camera',20)+'Connect to Your Camera')}
+ <div class="sources">${btn('manual',icon('pencil-line',17)+'Enter Manually')}</div>
  ${r?`<div class="bar"><h2>Latest Receipt</h2><small>${r.date===today()?'Today':new Date(r.date*86400000).toISOString().slice(0,10)}</small></div>
  <section class="paper ticket">${totalRow(textPair(r.name,r.lines.length+(r.lines.length===1?' Item · ':' Items · ')+(r.lines.every(x=>x.added)?'Added to Fridge':'Ready to Review')),money(r.lines.reduce((v,x)=>v+x.price,0)))}
  <div class="receipt-strip">${r.lines.slice(0,6).map(x=>`<span>${image(x.id)}${esc(x.name)}</span>`).join('')}</div>
