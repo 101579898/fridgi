@@ -1,0 +1,57 @@
+.activity { margin-top: 22px }
+.activity .hint { margin-top: 8px }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f1f3e9;
+  --grey: #bac9bf;
+  --teal: #96dace;
+  --edge: #708278;
+  --surface: #182420;
+  --raised: #25342e;
+  --field: #1c2b25;
+  --paper: #303b30;
+  --filled: #16675e;
+  --on-filled: #f7fbf4;
+  background: #101914;
+}
+[data-theme="dark"] #fridgi,
+[data-theme="dark"] dialog.reader,
+[data-theme="dark"] .rows .line:before,
+[data-theme="dark"] .coupons .line:before,
+[data-theme="dark"] .pref:before { background-color: var(--surface) }
+[data-theme="dark"] dialog,
+[data-theme="dark"] .offer,
+[data-theme="dark"] .shelf-tabs .current,
+[data-theme="dark"] .immersive #model-controls,
+[data-theme="dark"] #canvas .turn button { background-color: var(--raised) }
+[data-theme="dark"] dialog::backdrop { background: #07120fa8 }
+[data-theme="dark"] .paper { background-color: var(--paper) }
+[data-theme="dark"] .ticket,
+[data-theme="dark"] .shelf { box-shadow: 0 1px var(--edge) }
+[data-theme="dark"] .receipt-strip,
+[data-theme="dark"] .offer,
+[data-theme="dark"] .number { border-color: var(--edge) }
+[data-theme="dark"] :is(.primary,.pill,.round,.marked,.chip.selected,.circle.checked),
+[data-theme="dark"] #feedback:not(:empty) { background-color: var(--filled); color: var(--on-filled) }
+[data-theme="dark"] :is(.chip.selected,.circle.checked) { border-color: var(--teal) }
+[data-theme="dark"] :is(.grocery>small,.mealrow>small,.notice) { color: var(--grey) }
+[data-theme="dark"] .notice.error { color: var(--teal) }
+[data-theme="dark"] :is(input:not([hidden]),select,textarea,.field) {
+  background-color: var(--field); border-color: var(--edge); color: var(--ink)
+}
+[data-theme="dark"] ::placeholder { color: var(--grey); opacity: 1 }
+[data-theme="dark"] #login input { color: var(--ink) }
+[data-theme="dark"] #edit .price-edit input { background: transparent }
+[data-theme="dark"] input[role="switch"] { background-color: #687a70 }
+[data-theme="dark"] input[role="switch"]:checked { background-color: var(--filled); box-shadow: inset 0 0 0 1px var(--teal) }
+[data-theme="dark"] :is(.social button,.camera .square) { background: #f3f5ee; color: #214b44 }
+[data-theme="dark"] .social b { color: #646763 }
+
+/* Keep the original ink and white ground behind the Fridgi wordmark and bag. */
+[data-theme="dark"] .brand { isolation: isolate; color: #212b29 }
+[data-theme="dark"] .brand::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: white; box-shadow: 0 0 0 100vmax white;
+  clip-path: inset(-100vmax -100vmax -12px);
+}

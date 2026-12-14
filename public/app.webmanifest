@@ -1,0 +1,1 @@
+{"name":"Fridgi","short_name":"Fridgi","start_url":"/","scope":"/","id":"/","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"/icons/bag-192.png","type":"image/png","sizes":"192x192"},{"src":"/icons/bag-512.png","type":"image/png","sizes":"512x512"}],"display_override":["fullscreen","standalone"]}
