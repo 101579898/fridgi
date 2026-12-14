@@ -1,12 +1,15 @@
-// Kiara's swipe-right-to-delete for the My Fridge list, with Undo.
+// Kiara's swipe-right-to-delete for the My Fridge list and the fridge shelves, with Undo.
 // Loaded after app.js; uses its home, save, render and recordActivity.
 'use strict'
 ;(() => {
-  const ROW = '#page.home .rows [data-do^="item:"]'
+  const ROW = '#page.home .rows [data-do^="item:"], #shelves [data-do^="item:"]'
   activityText.removed = food => 'removed ' + food
 
   let drag = null, swallowClick = false, bar = null, barTimer = 0
   const threshold = row => Math.min(130, row.offsetWidth * 0.4)
+
+  // redraw only the shelves when the fridge is open, so it doesn't reload
+  const refresh = () => (document.querySelector('#shelves .shelf') ? populate() : render())
 
   function remove(index) {
     const item = home.items[index]
@@ -16,13 +19,13 @@
     const entry = house.activity?.[0]
     item.n = 0 // the app hides groceries with none left
     if (!save()) { item.n = count; return }
-    render()
+    refresh()
     offerUndo(titleOf(item.id), () => {
       const current = house.items[index]
       current.n += count
       house.activity = (house.activity || []).filter(x => x !== entry)
       save()
-      render()
+      refresh()
     })
   }
 

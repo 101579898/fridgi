@@ -1,10 +1,13 @@
-/* swipe right to delete (My Fridge list) */
-#page.home .rows .grocery{touch-action:pan-y;-webkit-user-select:none;user-select:none}
-#page.home .rows .grocery img{pointer-events:none;-webkit-user-drag:none}
-#page.home .rows .grocery.swiping::after{content:"Delete";position:absolute;top:0;bottom:0;right:100%;width:600px;display:flex;align-items:center;justify-content:flex-end;
+/* swipe right to delete (My Fridge list and fridge shelves) */
+#shelves .shelf{overflow:hidden}
+#page.home .rows .grocery,#shelves .grocery{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#page.home .rows .grocery img,#shelves .grocery img{pointer-events:none;-webkit-user-drag:none}
+#page.home .rows .grocery.swiping::after,#shelves .grocery.swiping::after{content:"Delete";position:absolute;top:0;bottom:0;right:100%;width:600px;display:flex;align-items:center;justify-content:flex-end;
   padding-right:18px;background:#8e2a24;color:#fff;font-size:.875rem;font-weight:600}
-#page.home .rows .grocery.swiping.armed::after{content:"Release to delete";background:#c4221a}
+#page.home .rows .grocery.swiping.armed::after,#shelves .grocery.swiping.armed::after{content:"Release to delete";background:#c4221a}
 .undo-bar{position:absolute;z-index:13;left:14px;right:14px;bottom:calc(var(--bottom, 0px) + 78px);display:flex;align-items:center;justify-content:space-between;gap:12px;
   min-height:52px;padding:4px 6px 4px 18px;border-radius:17px;background:#2f3b37;color:#fff;font-size:.875rem;box-shadow:0 8px 24px #0006}
 .undo-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .undo-bar button{min-height:44px;padding:0 18px;border-radius:13px;background:#a9d3a8;color:#10301a;font-weight:600;flex:none}
+/* in the fridge the bar sits up top, clear of the shelf rows */
+#fridgi:has(#shelves) .undo-bar{top:64px;bottom:auto}
