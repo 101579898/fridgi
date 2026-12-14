@@ -35,7 +35,7 @@ function sampleReceipt(){
 function kitchen(name,example=false){
   const stock=[['tomato',3,0,0],['spinach',1,1,1],['milk',1,0,2],['avocado',2,0,4],['blueberries',1,0,5],['eggs',6,1,8],['broccoli',1,0,6],['bread-loaf',1,1,3],['orange',1,0,9],['steak',1,0,3],['lemon',2,0,10],['cheddar',1,0,12]]
   const list=['banana','strawberry','eggs','cheddar'].map(id=>({...product(id),unit:id==='eggs'?'Dozen':unit[id]}))
-  return {name,items:example?stock.map(([id,n,owner,d])=>({...product(id,n),owner,until:today()+d})):[],list:example?list:[],receipts:[],custom:[],plan:{days:3,budget:2500,store:0,seats:1,tier:0},ideas:[]}
+  return {name,items:example?stock.map(([id,n,owner,d])=>({...product(id,n),owner,until:today()+d})):[],list:example?list:[],receipts:example?[sampleReceipt()]:[],custom:[],plan:{days:3,budget:2500,store:0,seats:1,tier:0},ideas:[]}
 }
 const cacheKey='fridgi.personal.v2'
 let state={code:'FRIDGE',houses:{FRIDGE:kitchen('Our Household',true)},prefs:[0,0,0],signed:false}
@@ -158,7 +158,7 @@ function scanner(){
  ${r?`<div class="bar"><h2>Latest Receipt</h2><small>${r.date===today()?'Today':new Date(r.date*86400000).toISOString().slice(0,10)}</small></div>
  <section class="paper ticket">${totalRow(textPair(r.name,r.lines.length+(r.lines.length===1?' Item · ':' Items · ')+(r.lines.every(x=>x.added)?'Added to Fridge':'Ready to Review')),money(r.lines.reduce((v,x)=>v+x.price,0)))}
  <div class="receipt-strip">${r.lines.slice(0,6).map(x=>`<span>${image(x.id)}${esc(x.name)}</span>`).join('')}</div>
- ${btn('review:0','Review Items'+icon('arrow-right',16),'review')}</section>`:''}</section>`
+ ${btn('review:0','Review Items'+icon('arrow-right',16),'review')}</section>`:btn('sample','Try a Sample Receipt','option')}</section>`
 }
 function review(i=receiptIndex){
  receiptIndex=i

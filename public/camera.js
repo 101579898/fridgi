@@ -22,7 +22,7 @@ async function startVideo(ar=false){
  }catch{
   if(ticket!==requestId)return
   if(ar)stage('unavailable')
-  else $('#camera-hint').textContent='Camera unavailable. Allow camera access in your browser, or upload a photo.'
+  else $('#camera-hint').innerHTML='Camera unavailable. Upload a receipt or '+btn('sample','try the sample receipt','inline')
  }
 }
 function attachVideo(){

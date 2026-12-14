@@ -1,7 +1,6 @@
 const cloudMode=globalThis.fridgiCloud
 const app=$('#fridgi'),page=$('#page'),dialog=$('#modal')
-if(!cloudMode)state.signed=true
-let route='scan',register=false,joining=false,entryDraft=['',''],moveGuest,timer
+let route=state.signed?'scan':'login',register=false,joining=false,entryDraft=['',''],moveGuest,timer
 const tabs=[['scan','scan-line','Scan'],['home','refrigerator','My Fridge'],['shopping','shopping-basket','Shopping'],['meal','cooking-pot','Meal Prep'],['house','house','Household']]
 const preferenceLabels=['Flash When Opening the Camera','Shelf to Show First','Group Groceries By']
 const preferenceValues=[['Off','On'],shelves,['Aisle','One List']]
@@ -76,7 +75,7 @@ function invite(){
  sheet('Invite Someone','<p class="hint">This code opens '+esc(home.name)+' in this browser only. Teammates on other devices can’t join yet.</p><p class="invite-code">'+state.code+'</p>'+cta('close','Done'))
 }
 function openKitchen(code){
- state.code=code;home=state.houses[code];state.signed=true;ordering=shopView=0;filter='All';save();goto('home')
+ state.code=code;home=state.houses[code];state.signed=true;ordering=shopView=0;filter='All';save();goto('scan')
 }
 function render(){
  dismiss()
@@ -135,7 +134,7 @@ const actions={
  coupon(i){home.list[i].coupon=!home.list[i].coupon;save();render()},
  manual(){if(route==='camera')goto('scan');manualEntry()},suggest:useSuggestion,
  store(id){addStock(product(id));filter='All';if(save()){sound.play('saved');goto('home');notify(titleOf(id)+' Added to Your Fridge')}},
- history:()=>sheet('Past Receipts',home.receipts.map((r,i)=>rowLink('review:'+i,esc(r.name)+' · '+money(r.lines.reduce((s,x)=>s+x.price,0)))).join('')||'<p class="hint">No receipts yet.</p>'),
+ history:()=>sheet('Past Receipts',home.receipts.map((r,i)=>rowLink('review:'+i,esc(r.name)+' · '+money(r.lines.reduce((s,x)=>s+x.price,0)))).join('')+btn('sample','Try a Sample Receipt','alt')),
  review:i=>review(+i),edit:i=>editLine(+i),stored:()=>$('.message').textContent='Already added to your fridge',
  select(i){const x=home.receipts[receiptIndex].lines[i];x.checked=!x.checked;save();const top=$('.inside').scrollTop;review();$('.inside').scrollTop=top},
  all(){home.receipts[receiptIndex].lines.forEach(x=>x.checked=true);review()},
